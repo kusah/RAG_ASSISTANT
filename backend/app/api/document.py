@@ -1,80 +1,133 @@
-import os
-import shutil
-import uuid
+import logging
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    UploadFile,
+    status,
+)
+
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user
-from app.crud.document import create_document
 from app.database.database import get_db
 from app.models.user import User
 from app.schemas.document import DocumentResponse
-from app.services.rag_service import process_document
+
+from app.services.ingestion_service import (
+    ingest_document,
+    DuplicateDocumentError,
+)
+
+from app.services.document_service import (
+    EmptyFileError,
+    FileSizeLimitError,
+)
+
+from app.services.pdf_validation_service import (
+    PDFValidationError,
+)
+
+
+logger = logging.getLogger(__name__)
 
 
 router = APIRouter(
     prefix="/documents",
-    tags=["Documents"]
+    tags=["Documents"],
 )
 
 
-@router.post("/upload", response_model=DocumentResponse)
+@router.post(
+    "/upload",
+    response_model=DocumentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 def upload_document(
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    # 1. Validate file
-    if file.content_type != "application/pdf":
-        raise HTTPException(
-            status_code=400,
-            detail="Only PDF files are allowed."
-        )
 
-    # 2. Get extension
-    file_extension = os.path.splitext(file.filename)[1]
-
-    # 3. Generate unique filename
-    unique_filename = f"{uuid.uuid4()}{file_extension}"
-
-    # 4. Create upload directory
-    upload_dir = "app/uploads/pdfs"
-    os.makedirs(upload_dir, exist_ok=True)
-
-    # 5. Create file path
-    file_path = os.path.join(
-        upload_dir,
-        unique_filename
-    )
-
-    # 6. Save PDF
     try:
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
 
-        # 7. Create database record
-        document = create_document(
+        if file.content_type != "application/pdf":
+            raise HTTPException(
+                status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                detail="Only PDF files are allowed.",
+            )
+
+        if not file.filename:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Filename is required.",
+            )
+
+        file.file.seek(0)
+
+        document = ingest_document(
             db=db,
+            file=file.file,
             filename=file.filename,
-            filepath=file_path,
             user_id=current_user.id,
         )
 
-        # 8. Process PDF for RAG
-        process_document(
-            file_path=file_path,
-            document_id=document.id
-        )
+        return document
 
-    except Exception as e:
-        # Remove uploaded file if processing fails
-        if os.path.exists(file_path):
-            os.remove(file_path)
+    except HTTPException:
+        raise
+
+    except DuplicateDocumentError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+
+    except FileSizeLimitError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=str(exc),
+        ) from exc
+
+    except EmptyFileError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+    except PDFValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(exc),
+        ) from exc
+
+    except ValueError as exc:
+        logger.warning(
+            "Invalid document upload input."
+        )
 
         raise HTTPException(
-            status_code=500,
-            detail=f"Failed to process document: {str(e)}"
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid document upload input.",
+        ) from exc
+
+    except Exception as exc:
+        logger.exception(
+            "Document ingestion failed."
         )
 
-    return document
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Document processing failed.",
+        ) from exc
+
+    finally:
+        try:
+            file.file.close()
+
+        except Exception:
+            logger.exception(
+                "Failed to close uploaded file."
+            )
