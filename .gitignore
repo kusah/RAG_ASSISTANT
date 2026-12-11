@@ -68,3 +68,7 @@ docker-compose.override.yml
 
 # Kubernetes local secrets
 k8s/*secret*.local.yaml
+# Private evaluation data and local benchmark artifacts
+/backend/evidence_inspection.txt
+/backend/evaluation/ground_truth.json
+/backend/evaluation/results/benchmark_results.json
