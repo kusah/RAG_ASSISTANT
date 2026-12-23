@@ -1,0 +1,402 @@
+[
+  {
+    "id": "REL-001",
+    "category": "direct",
+    "query": "What is the maximum PDF upload size?",
+    "sentence": "The maximum PDF upload size is 25 MB.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-002",
+    "category": "paraphrase",
+    "query": "What is the maximum PDF upload size?",
+    "sentence": "PDF uploads are limited to 25 MB.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-003",
+    "category": "entity_confusion",
+    "query": "What is the maximum PDF upload size?",
+    "sentence": "The maximum image upload size is 50 MB.",
+    "relevant": false,
+    "split": "development"
+  },
+  {
+    "id": "REL-004",
+    "category": "unrelated",
+    "query": "What is the maximum PDF upload size?",
+    "sentence": "The database uses SQLite.",
+    "relevant": false,
+    "split": "development"
+  },
+  {
+    "id": "REL-005",
+    "category": "direct",
+    "query": "What is the maximum PDF upload size?",
+    "sentence": "The maximum PDF upload size is 50 MB.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-006",
+    "category": "direct",
+    "query": "How long is a JWT valid?",
+    "sentence": "JWT tokens expire after 30 minutes.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-007",
+    "category": "paraphrase",
+    "query": "How long is a JWT valid?",
+    "sentence": "JSON Web Tokens remain valid for half an hour.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-008",
+    "category": "entity_confusion",
+    "query": "How long is a JWT valid?",
+    "sentence": "API requests time out after 30 seconds.",
+    "relevant": false,
+    "split": "development"
+  },
+  {
+    "id": "REL-009",
+    "category": "unrelated",
+    "query": "How long is a JWT valid?",
+    "sentence": "Passwords are hashed using bcrypt.",
+    "relevant": false,
+    "split": "development"
+  },
+  {
+    "id": "REL-010",
+    "category": "direct",
+    "query": "How long is a JWT valid?",
+    "sentence": "JWT validity is 60 minutes.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-011",
+    "category": "direct",
+    "query": "Which database does the application use?",
+    "sentence": "The application uses PostgreSQL.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-012",
+    "category": "paraphrase",
+    "query": "Which database does the application use?",
+    "sentence": "Application records are stored in a PostgreSQL database.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-013",
+    "category": "entity_confusion",
+    "query": "Which database does the application use?",
+    "sentence": "Redis is used exclusively for caching.",
+    "relevant": false,
+    "split": "development"
+  },
+  {
+    "id": "REL-014",
+    "category": "unrelated",
+    "query": "Which database does the application use?",
+    "sentence": "Users must authenticate before uploading files.",
+    "relevant": false,
+    "split": "development"
+  },
+  {
+    "id": "REL-015",
+    "category": "direct",
+    "query": "Which database does the application use?",
+    "sentence": "The application database is SQLite.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-016",
+    "category": "direct",
+    "query": "Does the API support JSON responses?",
+    "sentence": "The API returns JSON responses.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-017",
+    "category": "paraphrase",
+    "query": "Does the API support JSON responses?",
+    "sentence": "The application programming interface returns JavaScript Object Notation.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-018",
+    "category": "entity_confusion",
+    "query": "Does the API support JSON responses?",
+    "sentence": "The API accepts CSV uploads.",
+    "relevant": false,
+    "split": "development"
+  },
+  {
+    "id": "REL-019",
+    "category": "unrelated",
+    "query": "Does the API support JSON responses?",
+    "sentence": "The server has 8 GB of RAM.",
+    "relevant": false,
+    "split": "development"
+  },
+  {
+    "id": "REL-020",
+    "category": "direct",
+    "query": "Does the API support JSON responses?",
+    "sentence": "JSON responses are not supported by the API.",
+    "relevant": true,
+    "split": "development"
+  },
+  {
+    "id": "REL-021",
+    "category": "direct",
+    "query": "How many days are backups retained?",
+    "sentence": "Backups are retained for 30 days.",
+    "relevant": true,
+    "split": "validation"
+  },
+  {
+    "id": "REL-022",
+    "category": "paraphrase",
+    "query": "How many days are backups retained?",
+    "sentence": "Backup copies are deleted after one month.",
+    "relevant": true,
+    "split": "validation"
+  },
+  {
+    "id": "REL-023",
+    "category": "entity_confusion",
+    "query": "How many days are backups retained?",
+    "sentence": "Audit logs are retained for 30 days.",
+    "relevant": false,
+    "split": "validation"
+  },
+  {
+    "id": "REL-024",
+    "category": "unrelated",
+    "query": "How many days are backups retained?",
+    "sentence": "The service runs on Linux.",
+    "relevant": false,
+    "split": "validation"
+  },
+  {
+    "id": "REL-025",
+    "category": "direct",
+    "query": "How many days are backups retained?",
+    "sentence": "Backups are retained for 90 days.",
+    "relevant": true,
+    "split": "validation"
+  },
+  {
+    "id": "REL-026",
+    "category": "direct",
+    "query": "Does the server support HTTPS?",
+    "sentence": "HTTPS connections are supported.",
+    "relevant": true,
+    "split": "validation"
+  },
+  {
+    "id": "REL-027",
+    "category": "paraphrase",
+    "query": "Does the server support HTTPS?",
+    "sentence": "Hypertext Transfer Protocol Secure is enabled.",
+    "relevant": true,
+    "split": "validation"
+  },
+  {
+    "id": "REL-028",
+    "category": "direct",
+    "query": "Does the server support HTTPS?",
+    "sentence": "The server accepts only HTTP connections.",
+    "relevant": true,
+    "split": "validation"
+  },
+  {
+    "id": "REL-029",
+    "category": "entity_confusion",
+    "query": "Does the server support HTTPS?",
+    "sentence": "The server supports SSH connections.",
+    "relevant": false,
+    "split": "validation"
+  },
+  {
+    "id": "REL-030",
+    "category": "unrelated",
+    "query": "Does the server support HTTPS?",
+    "sentence": "The server uses four CPU cores.",
+    "relevant": false,
+    "split": "validation"
+  },
+  {
+    "id": "REL-031",
+    "category": "direct",
+    "query": "What is the maximum CSV file size?",
+    "sentence": "CSV files must not exceed 10 MB.",
+    "relevant": true,
+    "split": "validation"
+  },
+  {
+    "id": "REL-032",
+    "category": "paraphrase",
+    "query": "What is the maximum CSV file size?",
+    "sentence": "Comma-separated values files are limited to 10 MB.",
+    "relevant": true,
+    "split": "validation"
+  },
+  {
+    "id": "REL-033",
+    "category": "entity_confusion",
+    "query": "What is the maximum CSV file size?",
+    "sentence": "Excel files must not exceed 10 MB.",
+    "relevant": false,
+    "split": "validation"
+  },
+  {
+    "id": "REL-034",
+    "category": "entity_confusion",
+    "query": "What is the maximum CSV file size?",
+    "sentence": "CSV files are encoded using UTF-8.",
+    "relevant": false,
+    "split": "validation"
+  },
+  {
+    "id": "REL-035",
+    "category": "unrelated",
+    "query": "What is the maximum CSV file size?",
+    "sentence": "The system supports user registration.",
+    "relevant": false,
+    "split": "validation"
+  },
+  {
+    "id": "REL-036",
+    "category": "direct",
+    "query": "How long does a password reset link remain valid?",
+    "sentence": "Password reset links expire after 15 minutes.",
+    "relevant": true,
+    "split": "test"
+  },
+  {
+    "id": "REL-037",
+    "category": "paraphrase",
+    "query": "How long does a password reset link remain valid?",
+    "sentence": "Users have a quarter of an hour to reset their passwords using the link.",
+    "relevant": true,
+    "split": "test"
+  },
+  {
+    "id": "REL-038",
+    "category": "entity_confusion",
+    "query": "How long does a password reset link remain valid?",
+    "sentence": "Email verification links expire after 15 minutes.",
+    "relevant": false,
+    "split": "test"
+  },
+  {
+    "id": "REL-039",
+    "category": "entity_confusion",
+    "query": "How long does a password reset link remain valid?",
+    "sentence": "Passwords must contain eight characters.",
+    "relevant": false,
+    "split": "test"
+  },
+  {
+    "id": "REL-040",
+    "category": "unrelated",
+    "query": "How long does a password reset link remain valid?",
+    "sentence": "The application supports PDF uploads.",
+    "relevant": false,
+    "split": "test"
+  },
+  {
+    "id": "REL-041",
+    "category": "direct",
+    "query": "What does NLI do in the verification pipeline?",
+    "sentence": "NLI evaluates entailment and contradiction between evidence and claims.",
+    "relevant": true,
+    "split": "test"
+  },
+  {
+    "id": "REL-042",
+    "category": "paraphrase",
+    "query": "What does NLI do in the verification pipeline?",
+    "sentence": "Natural language inference determines whether evidence supports a claim.",
+    "relevant": true,
+    "split": "test"
+  },
+  {
+    "id": "REL-043",
+    "category": "entity_confusion",
+    "query": "What does NLI do in the verification pipeline?",
+    "sentence": "The reranker sorts documents by relevance.",
+    "relevant": false,
+    "split": "test"
+  },
+  {
+    "id": "REL-044",
+    "category": "entity_confusion",
+    "query": "What does NLI do in the verification pipeline?",
+    "sentence": "NLI model weights are cached locally.",
+    "relevant": false,
+    "split": "test"
+  },
+  {
+    "id": "REL-045",
+    "category": "unrelated",
+    "query": "What does NLI do in the verification pipeline?",
+    "sentence": "The database stores user accounts.",
+    "relevant": false,
+    "split": "test"
+  },
+  {
+    "id": "REL-046",
+    "category": "direct",
+    "query": "How many failed login attempts trigger account locking?",
+    "sentence": "Accounts are locked after five failed login attempts.",
+    "relevant": true,
+    "split": "test"
+  },
+  {
+    "id": "REL-047",
+    "category": "paraphrase",
+    "query": "How many failed login attempts trigger account locking?",
+    "sentence": "Five unsuccessful authentication attempts disable the account.",
+    "relevant": true,
+    "split": "test"
+  },
+  {
+    "id": "REL-048",
+    "category": "entity_confusion",
+    "query": "How many failed login attempts trigger account locking?",
+    "sentence": "Users can upload five documents.",
+    "relevant": false,
+    "split": "test"
+  },
+  {
+    "id": "REL-049",
+    "category": "unrelated",
+    "query": "How many failed login attempts trigger account locking?",
+    "sentence": "Passwords expire after 90 days.",
+    "relevant": false,
+    "split": "test"
+  },
+  {
+    "id": "REL-050",
+    "category": "direct",
+    "query": "How many failed login attempts trigger account locking?",
+    "sentence": "Accounts are locked after ten failed login attempts.",
+    "relevant": true,
+    "split": "test"
+  }
+]
