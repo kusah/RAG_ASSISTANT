@@ -1,0 +1,300 @@
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    model_validator,
+)
+
+from app.schemas.verified_answer import VerifiedAnswer
+
+
+class QAEvidence(BaseModel):
+
+    model_config = ConfigDict(
+        strict=True,
+        frozen=True,
+        extra="forbid",
+        allow_inf_nan=False,
+    )
+
+    evidence_id: str = Field(
+        pattern=r"^E[1-9][0-9]*$"
+    )
+
+    document_id: int = Field(gt=0)
+
+    document_name: str = Field(min_length=1)
+
+    page_number: int = Field(gt=0)
+
+    chunk_index: int = Field(ge=0)
+
+    text: str = Field(
+        min_length=1,
+        max_length=50000,
+    )
+
+    reranker_score: float
+
+    @model_validator(mode="after")
+    def validate_text(self):
+
+        if not self.document_name.strip():
+
+            raise ValueError(
+                "Document name cannot be blank."
+            )
+
+        if not self.text.strip():
+
+            raise ValueError(
+                "Evidence text cannot be blank."
+            )
+
+        return self
+
+
+class RetrievalStatistics(BaseModel):
+
+    model_config = ConfigDict(
+        strict=True,
+        frozen=True,
+        extra="forbid",
+    )
+
+    retrieved_candidates: int = Field(
+        ge=0,
+        le=100,
+    )
+
+    selected_evidence: int = Field(
+        ge=0,
+        le=20,
+    )
+
+    omitted_chunks: int = Field(
+        ge=0,
+        le=100,
+    )
+
+    total_characters: int = Field(
+        ge=0,
+        le=50000,
+    )
+
+    @model_validator(mode="after")
+    def validate_counts(self):
+
+        if (
+            self.selected_evidence
+            + self.omitted_chunks
+            != self.retrieved_candidates
+        ):
+
+            raise ValueError(
+                "Retrieval counts are inconsistent."
+            )
+
+        if (
+            self.selected_evidence == 0
+            and self.total_characters != 0
+        ):
+
+            raise ValueError(
+                "Empty evidence must have zero characters."
+            )
+
+        if (
+            self.selected_evidence > 0
+            and self.total_characters
+            < self.selected_evidence
+        ):
+
+            raise ValueError(
+                "Invalid evidence character count."
+            )
+
+        return self
+
+
+class PipelineTimings(BaseModel):
+
+    model_config = ConfigDict(
+        strict=True,
+        frozen=True,
+        extra="forbid",
+        allow_inf_nan=False,
+    )
+
+    retrieval_ms: float = Field(ge=0)
+
+    context_ms: float = Field(ge=0)
+
+    generation_ms: float = Field(ge=0)
+
+    verification_ms: float = Field(ge=0)
+
+    filtering_ms: float = Field(ge=0)
+
+    total_ms: float = Field(ge=0)
+
+    @computed_field
+    @property
+    def component_total_ms(self) -> float:
+
+        return (
+            self.retrieval_ms
+            + self.context_ms
+            + self.generation_ms
+            + self.verification_ms
+            + self.filtering_ms
+        )
+
+    @model_validator(mode="after")
+    def validate_total(self):
+
+        # Small tolerance for floating-point arithmetic.
+
+        if (
+            self.component_total_ms
+            > self.total_ms + 0.001
+        ):
+
+            raise ValueError(
+                "Component timings exceed total time."
+            )
+
+        return self
+
+
+class VerifiedQAResponse(BaseModel):
+
+    model_config = ConfigDict(
+        strict=True,
+        frozen=True,
+        extra="forbid",
+    )
+
+    question: str = Field(
+        min_length=1,
+        max_length=4000,
+    )
+
+    answer: VerifiedAnswer
+
+    evidence: tuple[QAEvidence, ...] = Field(
+        default=(),
+        max_length=20,
+    )
+
+    retrieval: RetrievalStatistics
+
+    timings: PipelineTimings
+
+    @computed_field
+    @property
+    def supported_count(self) -> int:
+
+        return self.answer.supported_count
+
+    @computed_field
+    @property
+    def rejected_count(self) -> int:
+
+        return self.answer.rejected_count
+
+    @computed_field
+    @property
+    def conflicting_count(self) -> int:
+
+        return self.answer.conflicting_count
+
+    @computed_field
+    @property
+    def support_ratio(self) -> float:
+
+        return self.answer.support_ratio
+
+    @model_validator(mode="after")
+    def validate_consistency(self):
+
+        if not self.question.strip():
+
+            raise ValueError(
+                "Question cannot be blank."
+            )
+
+        if (
+            len(self.evidence)
+            != self.retrieval.selected_evidence
+        ):
+
+            raise ValueError(
+                "Evidence count does not match "
+                "retrieval statistics."
+            )
+
+        actual_characters = sum(
+            len(item.text)
+            for item in self.evidence
+        )
+
+        if (
+            actual_characters
+            != self.retrieval.total_characters
+        ):
+
+            raise ValueError(
+                "Evidence character count does not match."
+            )
+
+        evidence_ids = {
+            item.evidence_id
+            for item in self.evidence
+        }
+
+        if len(evidence_ids) != len(self.evidence):
+
+            raise ValueError(
+                "Duplicate evidence ID."
+            )
+
+        evidence_keys = {
+            (item.document_id, item.chunk_index)
+            for item in self.evidence
+        }
+
+        if len(evidence_keys) != len(self.evidence):
+
+            raise ValueError(
+                "Duplicate evidence chunk."
+            )
+
+        if (
+            not self.evidence
+            and self.answer.total_claims != 0
+        ):
+
+            raise ValueError(
+                "Claims cannot exist without evidence."
+            )
+
+        all_claims = (
+            self.answer.supported_claims
+            + self.answer.rejected_claims
+            + self.answer.conflicting_claims
+        )
+
+        for claim in all_claims:
+
+            for result in claim.evidence_results:
+
+                if result.evidence_id not in evidence_ids:
+
+                    raise ValueError(
+                        "Claim references unavailable evidence."
+                    )
+
+        return self
