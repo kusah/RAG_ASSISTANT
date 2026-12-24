@@ -2,9 +2,7 @@ import unittest
 
 from unittest.mock import patch
 
-from test_authorized_retrieval_service import (
-    TestAuthorizedRetrievalService as RetrievalFixture,
-)
+import test_authorized_retrieval_service as vector_tests
 
 from app.services.authorized_reranking_service import (
     search_reranked_chunks,
@@ -30,11 +28,11 @@ class TestRerankingAuthorizationIntegration(
 
     @classmethod
     def setUpClass(cls):
-        RetrievalFixture.setUpClass.__func__(cls)
+        vector_tests.TestAuthorizedRetrievalService.setUpClass.__func__(cls)
 
     def setUp(self):
 
-        RetrievalFixture.setUp(self)
+        vector_tests.TestAuthorizedRetrievalService.setUp(self)
 
         bm25_patch = patch(
             "app.services.authorized_bm25_service.collection",
@@ -54,9 +52,9 @@ class TestRerankingAuthorizationIntegration(
 
         self.addCleanup(reranker_patch.stop)
 
-    create_document = RetrievalFixture.create_document
+    create_document = vector_tests.TestAuthorizedRetrievalService.create_document
 
-    add_vector = RetrievalFixture.add_vector
+    add_vector = vector_tests.TestAuthorizedRetrievalService.add_vector
 
     @staticmethod
     def fake_reranker(
