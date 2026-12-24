@@ -1,0 +1,452 @@
+[
+  {
+    "id": "CON-001",
+    "category": "numerical",
+    "statement_a": "The maximum PDF upload size is 25 MB.",
+    "statement_b": "The maximum PDF upload size is 50 MB.",
+    "conflict": true,
+    "split": "development",
+    "reason": "Same entity and attribute, different limits."
+  },
+  {
+    "id": "CON-002",
+    "category": "numerical",
+    "statement_a": "JWT tokens expire after 30 minutes.",
+    "statement_b": "JWT tokens expire after 60 minutes.",
+    "conflict": true,
+    "split": "development",
+    "reason": "Different expiration values for the same token."
+  },
+  {
+    "id": "CON-003",
+    "category": "numerical",
+    "statement_a": "Database backups are retained for 30 days.",
+    "statement_b": "Database backups are retained for 90 days.",
+    "conflict": true,
+    "split": "development",
+    "reason": "Different retention periods."
+  },
+  {
+    "id": "CON-004",
+    "category": "numerical",
+    "statement_a": "The server has exactly 8 GB of RAM.",
+    "statement_b": "The server has exactly 16 GB of RAM.",
+    "conflict": true,
+    "split": "development",
+    "reason": "Incompatible memory capacities."
+  },
+  {
+    "id": "CON-005",
+    "category": "negation",
+    "statement_a": "All uploaded documents are encrypted.",
+    "statement_b": "Uploaded documents are not encrypted.",
+    "conflict": true,
+    "split": "development",
+    "reason": "Opposite encryption assertions."
+  },
+  {
+    "id": "CON-006",
+    "category": "negation",
+    "statement_a": "Authentication is required for every upload.",
+    "statement_b": "Authentication is not required for uploads.",
+    "conflict": true,
+    "split": "development",
+    "reason": "Opposite authentication requirements."
+  },
+  {
+    "id": "CON-007",
+    "category": "entity",
+    "statement_a": "The maximum PDF upload size is 25 MB.",
+    "statement_b": "The maximum image upload size is 50 MB.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different file types."
+  },
+  {
+    "id": "CON-008",
+    "category": "entity",
+    "statement_a": "Access tokens expire after 30 minutes.",
+    "statement_b": "Refresh tokens expire after 60 minutes.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different token types."
+  },
+  {
+    "id": "CON-009",
+    "category": "attribute",
+    "statement_a": "The database backup interval is 24 hours.",
+    "statement_b": "The database recovery time is 2 hours.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different database attributes."
+  },
+  {
+    "id": "CON-010",
+    "category": "attribute",
+    "statement_a": "The API timeout is 30 seconds.",
+    "statement_b": "The API retry interval is 5 seconds.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Timeout and retry interval are different."
+  },
+  {
+    "id": "CON-011",
+    "category": "role",
+    "statement_a": "Students can upload files up to 25 MB.",
+    "statement_b": "Administrators can upload files up to 50 MB.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different user roles."
+  },
+  {
+    "id": "CON-012",
+    "category": "role",
+    "statement_a": "Guests cannot download reports.",
+    "statement_b": "Registered users can download reports.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different access permissions by role."
+  },
+  {
+    "id": "CON-013",
+    "category": "version",
+    "statement_a": "Version 1 supports a maximum of 25 MB per upload.",
+    "statement_b": "Version 2 supports a maximum of 50 MB per upload.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different software versions."
+  },
+  {
+    "id": "CON-014",
+    "category": "version",
+    "statement_a": "API version 1 uses XML responses.",
+    "statement_b": "API version 2 uses JSON responses.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different API versions."
+  },
+  {
+    "id": "CON-015",
+    "category": "temporal",
+    "statement_a": "In January 2026, the upload limit was 25 MB.",
+    "statement_b": "In February 2026, the upload limit was 50 MB.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different time periods."
+  },
+  {
+    "id": "CON-016",
+    "category": "temporal",
+    "statement_a": "The server had 8 GB of RAM in 2024.",
+    "statement_b": "The server had 16 GB of RAM in 2025.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Hardware capacity may change over time."
+  },
+  {
+    "id": "CON-017",
+    "category": "conditional",
+    "statement_a": "Free-plan users receive 5 GB of storage.",
+    "statement_b": "Paid-plan users receive 50 GB of storage.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different subscription conditions."
+  },
+  {
+    "id": "CON-018",
+    "category": "conditional",
+    "statement_a": "Requests are cached when caching is enabled.",
+    "statement_b": "Requests are not cached when caching is disabled.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Different configuration conditions."
+  },
+  {
+    "id": "CON-019",
+    "category": "paraphrase",
+    "statement_a": "The maximum PDF upload size is 25 MB.",
+    "statement_b": "PDF uploads are limited to 25 MB.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Equivalent statements."
+  },
+  {
+    "id": "CON-020",
+    "category": "paraphrase",
+    "statement_a": "Users must authenticate before uploading files.",
+    "statement_b": "File uploads require user authentication.",
+    "conflict": false,
+    "split": "development",
+    "reason": "Equivalent authentication requirements."
+  },
+  {
+    "id": "CON-021",
+    "category": "numerical",
+    "statement_a": "The account locks after exactly five failed login attempts.",
+    "statement_b": "The account locks after exactly ten failed login attempts.",
+    "conflict": true,
+    "split": "validation",
+    "reason": "Incompatible account lockout thresholds."
+  },
+  {
+    "id": "CON-022",
+    "category": "numerical",
+    "statement_a": "The maximum API request rate is 100 requests per minute.",
+    "statement_b": "The maximum API request rate is 200 requests per minute.",
+    "conflict": true,
+    "split": "validation",
+    "reason": "Different limits for the same request rate."
+  },
+  {
+    "id": "CON-023",
+    "category": "negation",
+    "statement_a": "The application supports offline mode.",
+    "statement_b": "The application does not support offline mode.",
+    "conflict": true,
+    "split": "validation",
+    "reason": "Opposite offline capability assertions."
+  },
+  {
+    "id": "CON-024",
+    "category": "negation",
+    "statement_a": "Audit logging is enabled.",
+    "statement_b": "Audit logging is disabled.",
+    "conflict": true,
+    "split": "validation",
+    "reason": "Opposite logging states."
+  },
+  {
+    "id": "CON-025",
+    "category": "entity",
+    "statement_a": "Audit logs are retained for 30 days.",
+    "statement_b": "Transaction records are retained for 180 days.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Different stored information types."
+  },
+  {
+    "id": "CON-026",
+    "category": "entity",
+    "statement_a": "The production server has 32 GB of RAM.",
+    "statement_b": "The development server has 8 GB of RAM.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Different servers."
+  },
+  {
+    "id": "CON-027",
+    "category": "attribute",
+    "statement_a": "The password reset link expires after 15 minutes.",
+    "statement_b": "The password reset request takes 2 seconds.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Expiration and processing duration differ."
+  },
+  {
+    "id": "CON-028",
+    "category": "attribute",
+    "statement_a": "The model has 82 million parameters.",
+    "statement_b": "The model has 512 maximum input tokens.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Different model properties."
+  },
+  {
+    "id": "CON-029",
+    "category": "role",
+    "statement_a": "Editors can modify documents.",
+    "statement_b": "Viewers cannot modify documents.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Different authorization roles."
+  },
+  {
+    "id": "CON-030",
+    "category": "role",
+    "statement_a": "Employees receive 20 days of annual leave.",
+    "statement_b": "Interns receive 10 days of annual leave.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Different employment categories."
+  },
+  {
+    "id": "CON-031",
+    "category": "version",
+    "statement_a": "Version 3 uses PostgreSQL.",
+    "statement_b": "Version 4 uses MySQL.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Different software versions."
+  },
+  {
+    "id": "CON-032",
+    "category": "temporal",
+    "statement_a": "The service was unavailable on Monday.",
+    "statement_b": "The service was available on Tuesday.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Different days."
+  },
+  {
+    "id": "CON-033",
+    "category": "conditional",
+    "statement_a": "HTTPS is required in production mode.",
+    "statement_b": "HTTPS is not required in local development mode.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Different execution environments."
+  },
+  {
+    "id": "CON-034",
+    "category": "paraphrase",
+    "statement_a": "The system supports encrypted PDF documents.",
+    "statement_b": "Encrypted PDF files are accepted by the system.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Equivalent supported capabilities."
+  },
+  {
+    "id": "CON-035",
+    "category": "paraphrase",
+    "statement_a": "The password must contain at least eight characters.",
+    "statement_b": "The minimum password length is eight characters.",
+    "conflict": false,
+    "split": "validation",
+    "reason": "Equivalent password requirements."
+  },
+  {
+    "id": "CON-036",
+    "category": "numerical",
+    "statement_a": "The session timeout is exactly 20 minutes.",
+    "statement_b": "The session timeout is exactly 45 minutes.",
+    "conflict": true,
+    "split": "test",
+    "reason": "Incompatible session timeout values."
+  },
+  {
+    "id": "CON-037",
+    "category": "numerical",
+    "statement_a": "The maximum CSV file size is 10 MB.",
+    "statement_b": "The maximum CSV file size is 20 MB.",
+    "conflict": true,
+    "split": "test",
+    "reason": "Different limits for the same file type."
+  },
+  {
+    "id": "CON-038",
+    "category": "negation",
+    "statement_a": "Multi-factor authentication is mandatory.",
+    "statement_b": "Multi-factor authentication is optional.",
+    "conflict": true,
+    "split": "test",
+    "reason": "Incompatible authentication policies."
+  },
+  {
+    "id": "CON-039",
+    "category": "negation",
+    "statement_a": "Automatic backups are enabled.",
+    "statement_b": "Automatic backups are disabled.",
+    "conflict": true,
+    "split": "test",
+    "reason": "Opposite backup configuration states."
+  },
+  {
+    "id": "CON-040",
+    "category": "entity",
+    "statement_a": "Email verification links expire after 15 minutes.",
+    "statement_b": "Password reset links expire after 30 minutes.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Different link types."
+  },
+  {
+    "id": "CON-041",
+    "category": "entity",
+    "statement_a": "The embedding model has 22 million parameters.",
+    "statement_b": "The NLI model has 82 million parameters.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Different ML models."
+  },
+  {
+    "id": "CON-042",
+    "category": "attribute",
+    "statement_a": "The server supports 100 concurrent connections.",
+    "statement_b": "The server supports 1000 requests per minute.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Concurrency and request rate differ."
+  },
+  {
+    "id": "CON-043",
+    "category": "attribute",
+    "statement_a": "The document storage quota is 5 GB.",
+    "statement_b": "The document upload limit is 50 MB.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Storage quota and upload limit differ."
+  },
+  {
+    "id": "CON-044",
+    "category": "role",
+    "statement_a": "Managers can approve expense reports.",
+    "statement_b": "Trainees cannot approve expense reports.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Different organizational roles."
+  },
+  {
+    "id": "CON-045",
+    "category": "role",
+    "statement_a": "Premium members can export reports.",
+    "statement_b": "Basic members cannot export reports.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Different membership roles."
+  },
+  {
+    "id": "CON-046",
+    "category": "version",
+    "statement_a": "Version 5 requires Python 3.10.",
+    "statement_b": "Version 6 requires Python 3.12.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Different application versions."
+  },
+  {
+    "id": "CON-047",
+    "category": "temporal",
+    "statement_a": "The database contained 1000 records in March.",
+    "statement_b": "The database contained 2000 records in April.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Different observation periods."
+  },
+  {
+    "id": "CON-048",
+    "category": "conditional",
+    "statement_a": "Files are compressed when compression is enabled.",
+    "statement_b": "Files are not compressed when compression is disabled.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Different configuration conditions."
+  },
+  {
+    "id": "CON-049",
+    "category": "paraphrase",
+    "statement_a": "The application stores data in PostgreSQL.",
+    "statement_b": "PostgreSQL is the application's data store.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Equivalent database assertions."
+  },
+  {
+    "id": "CON-050",
+    "category": "paraphrase",
+    "statement_a": "The system accepts a maximum of ten documents per request.",
+    "statement_b": "Each request can contain up to ten documents.",
+    "conflict": false,
+    "split": "test",
+    "reason": "Equivalent document count limits."
+  }
+]
