@@ -1,0 +1,83 @@
+{
+  "project": "VeritasRAG",
+  "experiment": "Conflict detection",
+  "candidate": "B7",
+  "status": "frozen_before_reserved_evaluation",
+  "frozen_at_utc": "2026-12-25T01:08:18.020659+00:00",
+  "base_git_commit": "05ff8835e9b67f2d1fa5db7b0aa38bbcf3b69dc5",
+  "threshold": 0.8,
+  "duration_predicates": [
+    "expire",
+    "retain"
+  ],
+  "semantic_qualification_gate": true,
+  "dataset": {
+    "development": 20,
+    "validation": 15,
+    "reserved_test": 15,
+    "reserved_test_executed": false,
+    "independently_blinded": false
+  },
+  "model": {
+    "name": "cross-encoder/nli-MiniLM2-L6-H768",
+    "revision": "b95119ce93d3e065de6214e38cd4a97b0f2f2c6d",
+    "device": "cpu",
+    "benchmark_threads": 2
+  },
+  "environment": {
+    "python": "3.11.6",
+    "platform": "Windows-10-10.0.22631-SP0",
+    "spacy": "3.8.21",
+    "en_core_web_sm": "3.8.0",
+    "torch": "2.15.0",
+    "transformers": "5.27.0",
+    "sentence_transformers": "6.3.0"
+  },
+  "regression": {
+    "test_files": 38,
+    "tests_executed": 1078,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "exit_code": 0,
+    "result_source": "reported_local_regression_run"
+  },
+  "development_validation_metrics": {
+    "total": 35,
+    "tp": 7,
+    "tn": 10,
+    "fp": 0,
+    "fn": 0,
+    "uncertain_positive": 3,
+    "uncertain_negative": 15,
+    "precision": 1.0,
+    "recall": 0.7,
+    "f1": 0.8235294117647058,
+    "coverage": 0.4857142857142857,
+    "abstention_rate": 0.5142857142857142,
+    "selective_accuracy": 1.0,
+    "accuracy_all": 0.4857142857142857
+  },
+  "evaluation_policy": {
+    "allow_post_test_tuning": false,
+    "reserved_results_reported_separately": true,
+    "historical_manifests_preserved": true
+  },
+  "sha256": {
+    "evaluation/offline_qa/conflict_benchmark.py": "60293197e18cc8cc8e5d295fbf856b9708109c994c21d06802ede43c44a89f01",
+    "evaluation/offline_qa/conflict_dataset.json": "7976b4e6bef56ab16e387c96584941522d761b7cd6e4f8429487295c090147d4",
+    "evaluation/offline_qa/claim_extraction_service.py": "7a86e149c944861a5e83c2bd4a86001e7d34130411c3b69ee890867dd6bd5f10",
+    "evaluation/offline_qa/context_comparability_service.py": "d03fd98b5b407d73a8471ee215c0b58963b8b2ae0e3e7465c019cda0ae7fb752",
+    "evaluation/offline_qa/property_value_service.py": "2df210b1d1747821f84dd2d2ed4526daad92127ed386a04546e26dd050216d76",
+    "evaluation/offline_qa/duration_comparison_service.py": "44fbb3f84e74ea0af32c81fe4bdd8357ff50ca242d33d3cd0d6380e1b9d1889a",
+    "evaluation/offline_qa/semantic_qualification_service.py": "7d619799a9a34634458d4f6b2fb10283048c26cc0d9fe8f18d1ba9b41891a372",
+    "evaluation/offline_qa/conflict_b6_initial_manifest.json": "e6494b2ae343d2e7aa659f1815869b09aa4403f45b4aad54a2154a5da18d2810",
+    "evaluation/offline_qa/conflict_freeze_manifest.json": "e6494b2ae343d2e7aa659f1815869b09aa4403f45b4aad54a2154a5da18d2810",
+    "tests/test_duration_comparison_service.py": "af82738d255fa7893d521ccf82510ead5e5451d6a3229ee6ebc0f8661cbd3752",
+    "tests/test_semantic_qualification_service.py": "a3dc699f69ccef0de9d13c6c6bbb407984ffca52d14744ac39fb210ee4a84742",
+    "tests/test_conflict_benchmark.py": "6230d78a3710f3cc3bb4685b3d510b7e779c2d7dd528f6e1346af39e528009e9",
+    "app/services/nli_provider.py": "ab700b5c53b5b7178d8faec0ae3056cd1bf1bce126c6c2a0181decce749cff07"
+  }
+}

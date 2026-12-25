@@ -1,0 +1,40 @@
+{
+    "project": "VeritasRAG",
+    "experiment": "Conflict detection",
+    "candidate": "B6",
+    "status": "freeze_candidate",
+    "threshold": 0.8,
+    "duration_predicates": [
+        "expire",
+        "retain"
+    ],
+    "dataset": {
+        "development": 20,
+        "validation": 15,
+        "reserved_test": 15,
+        "reserved_test_executed": false
+    },
+    "model": {
+        "name": "cross-encoder/nli-MiniLM2-L6-H768",
+        "revision": "b95119ce93d3e065de6214e38cd4a97b0f2f2c6d",
+        "device": "cpu",
+        "benchmark_threads": 2,
+        "provider_sha256": "ab700b5c53b5b7178d8faec0ae3056cd1bf1bce126c6c2a0181decce749cff07"
+    },
+    "environment": {
+        "python": "3.11.6",
+        "spacy": "3.8.21",
+        "en_core_web_sm": "3.8.0",
+        "torch": "2.15.0+cpu",
+        "transformers": "5.27.0",
+        "sentence_transformers": "6.3.0"
+    },
+    "sha256": {
+        "conflict_benchmark.py": "04be306637bda664269722dd80b4026ac9b71450d743db6f68e546a490b0382a",
+        "conflict_dataset.json": "7976b4e6bef56ab16e387c96584941522d761b7cd6e4f8429487295c090147d4",
+        "claim_extraction_service.py": "7a86e149c944861a5e83c2bd4a86001e7d34130411c3b69ee890867dd6bd5f10",
+        "context_comparability_service.py": "d03fd98b5b407d73a8471ee215c0b58963b8b2ae0e3e7465c019cda0ae7fb752",
+        "property_value_service.py": "2df210b1d1747821f84dd2d2ed4526daad92127ed386a04546e26dd050216d76",
+        "duration_comparison_service.py": "43e4ce0672cbaf5304a5945ed30bcbf79e0382ddbda568f003e225fb9dd2e545"
+    }
+}
