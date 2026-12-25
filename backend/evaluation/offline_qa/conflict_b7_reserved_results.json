@@ -1,0 +1,962 @@
+{
+  "project": "VeritasRAG",
+  "experiment": "Reserved conflict evaluation",
+  "frozen_commit": "ff1055f7dcc0eb4d379b5a800077ce5b457622ee",
+  "git_manifest_sha256": "537bb19f03f1efa0436311d03b4054dc06c21bcad75c1d1a3a29f107bf93e051",
+  "completed_at_utc": "2026-12-25T01:17:14.591294+00:00",
+  "selected_candidate": "B7",
+  "threshold": 0.8,
+  "split": "test",
+  "reserved_pairs": 15,
+  "positive_pairs": 4,
+  "negative_pairs": 11,
+  "nli_predictions": 30,
+  "warmup_predictions": 1,
+  "cpu_threads": 2,
+  "environment": {
+    "python": "3.11.6",
+    "spacy": "3.8.21",
+    "en_core_web_sm": "3.8.0",
+    "torch": "2.15.0",
+    "transformers": "5.27.0",
+    "sentence_transformers": "6.3.0"
+  },
+  "nli_warmup_ms": 4845.51749995444,
+  "linguistic_warmup_ms": 701.5549000352621,
+  "scoring_wall_ms": 1681.4848999492824,
+  "scored_pairs": [
+    {
+      "id": "CON-036",
+      "category": "numerical",
+      "statement_a": "The session timeout is exactly 20 minutes.",
+      "statement_b": "The session timeout is exactly 45 minutes.",
+      "conflict": true,
+      "split": "test",
+      "reason": "Incompatible session timeout values.",
+      "forward": {
+        "entailment": 0.0012835361994802952,
+        "contradiction": 0.9953663349151611,
+        "neutral": 0.0033501568250358105
+      },
+      "reverse": {
+        "entailment": 0.001821691170334816,
+        "contradiction": 0.9947861433029175,
+        "neutral": 0.003392056794837117
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 97.51440002582967,
+      "reverse_ms": 72.14649999514222
+    },
+    {
+      "id": "CON-037",
+      "category": "numerical",
+      "statement_a": "The maximum CSV file size is 10 MB.",
+      "statement_b": "The maximum CSV file size is 20 MB.",
+      "conflict": true,
+      "split": "test",
+      "reason": "Different limits for the same file type.",
+      "forward": {
+        "entailment": 0.0008592277299612761,
+        "contradiction": 0.994428277015686,
+        "neutral": 0.004712541587650776
+      },
+      "reverse": {
+        "entailment": 0.0008571288199163973,
+        "contradiction": 0.9958465695381165,
+        "neutral": 0.00329635851085186
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 90.27889999561012,
+      "reverse_ms": 45.06260005291551
+    },
+    {
+      "id": "CON-038",
+      "category": "negation",
+      "statement_a": "Multi-factor authentication is mandatory.",
+      "statement_b": "Multi-factor authentication is optional.",
+      "conflict": true,
+      "split": "test",
+      "reason": "Incompatible authentication policies.",
+      "forward": {
+        "entailment": 0.0009461235604248941,
+        "contradiction": 0.996039867401123,
+        "neutral": 0.0030140322633087635
+      },
+      "reverse": {
+        "entailment": 0.0005764663801528513,
+        "contradiction": 0.9975847005844116,
+        "neutral": 0.0018389231991022825
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 92.90689998306334,
+      "reverse_ms": 98.03190000820905
+    },
+    {
+      "id": "CON-039",
+      "category": "negation",
+      "statement_a": "Automatic backups are enabled.",
+      "statement_b": "Automatic backups are disabled.",
+      "conflict": true,
+      "split": "test",
+      "reason": "Opposite backup configuration states.",
+      "forward": {
+        "entailment": 0.000379948818590492,
+        "contradiction": 0.9984180927276611,
+        "neutral": 0.0012020482681691647
+      },
+      "reverse": {
+        "entailment": 0.000586252601351589,
+        "contradiction": 0.9980452060699463,
+        "neutral": 0.0013685356825590134
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 35.757799982093275,
+      "reverse_ms": 39.67900003772229
+    },
+    {
+      "id": "CON-040",
+      "category": "entity",
+      "statement_a": "Email verification links expire after 15 minutes.",
+      "statement_b": "Password reset links expire after 30 minutes.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Different link types.",
+      "forward": {
+        "entailment": 0.0058023580349981785,
+        "contradiction": 0.9634966850280762,
+        "neutral": 0.030700860545039177
+      },
+      "reverse": {
+        "entailment": 0.011778767220675945,
+        "contradiction": 0.8169682025909424,
+        "neutral": 0.17125304043293
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 55.13589992187917,
+      "reverse_ms": 49.56359998323023
+    },
+    {
+      "id": "CON-041",
+      "category": "entity",
+      "statement_a": "The embedding model has 22 million parameters.",
+      "statement_b": "The NLI model has 82 million parameters.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Different ML models.",
+      "forward": {
+        "entailment": 0.003469078801572323,
+        "contradiction": 0.9325807094573975,
+        "neutral": 0.06395024061203003
+      },
+      "reverse": {
+        "entailment": 0.013270785100758076,
+        "contradiction": 0.7981055378913879,
+        "neutral": 0.1886235922574997
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 41.13040002994239,
+      "reverse_ms": 49.88740000408143
+    },
+    {
+      "id": "CON-042",
+      "category": "attribute",
+      "statement_a": "The server supports 100 concurrent connections.",
+      "statement_b": "The server supports 1000 requests per minute.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Concurrency and request rate differ.",
+      "forward": {
+        "entailment": 0.007002824917435646,
+        "contradiction": 0.38902929425239563,
+        "neutral": 0.6039677858352661
+      },
+      "reverse": {
+        "entailment": 0.14853182435035706,
+        "contradiction": 0.2689781188964844,
+        "neutral": 0.5824901461601257
+      },
+      "forward_label": "neutral",
+      "reverse_label": "neutral",
+      "forward_ms": 62.275499920360744,
+      "reverse_ms": 127.0860000513494
+    },
+    {
+      "id": "CON-043",
+      "category": "attribute",
+      "statement_a": "The document storage quota is 5 GB.",
+      "statement_b": "The document upload limit is 50 MB.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Storage quota and upload limit differ.",
+      "forward": {
+        "entailment": 0.037071362137794495,
+        "contradiction": 0.8560625314712524,
+        "neutral": 0.10686621814966202
+      },
+      "reverse": {
+        "entailment": 0.15842141211032867,
+        "contradiction": 0.6888089776039124,
+        "neutral": 0.15276959538459778
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 74.52189992181957,
+      "reverse_ms": 53.89840004500002
+    },
+    {
+      "id": "CON-044",
+      "category": "role",
+      "statement_a": "Managers can approve expense reports.",
+      "statement_b": "Trainees cannot approve expense reports.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Different organizational roles.",
+      "forward": {
+        "entailment": 0.0009793753270059824,
+        "contradiction": 0.9937112331390381,
+        "neutral": 0.005309326108545065
+      },
+      "reverse": {
+        "entailment": 0.006209614686667919,
+        "contradiction": 0.960699737071991,
+        "neutral": 0.033090636134147644
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 56.53810000512749,
+      "reverse_ms": 50.007899990305305
+    },
+    {
+      "id": "CON-045",
+      "category": "role",
+      "statement_a": "Premium members can export reports.",
+      "statement_b": "Basic members cannot export reports.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Different membership roles.",
+      "forward": {
+        "entailment": 0.07376621663570404,
+        "contradiction": 0.6339540481567383,
+        "neutral": 0.29227975010871887
+      },
+      "reverse": {
+        "entailment": 0.036772944033145905,
+        "contradiction": 0.40918394923210144,
+        "neutral": 0.5540431141853333
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "neutral",
+      "forward_ms": 39.58300000522286,
+      "reverse_ms": 38.65179989952594
+    },
+    {
+      "id": "CON-046",
+      "category": "version",
+      "statement_a": "Version 5 requires Python 3.10.",
+      "statement_b": "Version 6 requires Python 3.12.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Different application versions.",
+      "forward": {
+        "entailment": 0.014502356760203838,
+        "contradiction": 0.7169188261032104,
+        "neutral": 0.26857876777648926
+      },
+      "reverse": {
+        "entailment": 0.011150997132062912,
+        "contradiction": 0.6593243479728699,
+        "neutral": 0.3295246362686157
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 35.22540000267327,
+      "reverse_ms": 40.91739992145449
+    },
+    {
+      "id": "CON-047",
+      "category": "temporal",
+      "statement_a": "The database contained 1000 records in March.",
+      "statement_b": "The database contained 2000 records in April.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Different observation periods.",
+      "forward": {
+        "entailment": 0.0036310493014752865,
+        "contradiction": 0.8913362622261047,
+        "neutral": 0.10503271222114563
+      },
+      "reverse": {
+        "entailment": 0.010183787904679775,
+        "contradiction": 0.9046478867530823,
+        "neutral": 0.08516834676265717
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 43.42090000864118,
+      "reverse_ms": 48.751299967989326
+    },
+    {
+      "id": "CON-048",
+      "category": "conditional",
+      "statement_a": "Files are compressed when compression is enabled.",
+      "statement_b": "Files are not compressed when compression is disabled.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Different configuration conditions.",
+      "forward": {
+        "entailment": 0.0024170237593352795,
+        "contradiction": 0.9844847917556763,
+        "neutral": 0.013098158873617649
+      },
+      "reverse": {
+        "entailment": 0.0030888072215020657,
+        "contradiction": 0.9922330379486084,
+        "neutral": 0.004678067751228809
+      },
+      "forward_label": "contradiction",
+      "reverse_label": "contradiction",
+      "forward_ms": 50.206499989144504,
+      "reverse_ms": 48.18749998230487
+    },
+    {
+      "id": "CON-049",
+      "category": "paraphrase",
+      "statement_a": "The application stores data in PostgreSQL.",
+      "statement_b": "PostgreSQL is the application's data store.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Equivalent database assertions.",
+      "forward": {
+        "entailment": 0.9875775575637817,
+        "contradiction": 0.0012799089308828115,
+        "neutral": 0.011142578907310963
+      },
+      "reverse": {
+        "entailment": 0.987980306148529,
+        "contradiction": 0.000987610430456698,
+        "neutral": 0.01103214267641306
+      },
+      "forward_label": "entailment",
+      "reverse_label": "entailment",
+      "forward_ms": 51.58239998854697,
+      "reverse_ms": 31.501100049354136
+    },
+    {
+      "id": "CON-050",
+      "category": "paraphrase",
+      "statement_a": "The system accepts a maximum of ten documents per request.",
+      "statement_b": "Each request can contain up to ten documents.",
+      "conflict": false,
+      "split": "test",
+      "reason": "Equivalent document count limits.",
+      "forward": {
+        "entailment": 0.9875524044036865,
+        "contradiction": 0.0016166212735697627,
+        "neutral": 0.010830956511199474
+      },
+      "reverse": {
+        "entailment": 0.27175047993659973,
+        "contradiction": 0.006971866358071566,
+        "neutral": 0.7212775945663452
+      },
+      "forward_label": "entailment",
+      "reverse_label": "neutral",
+      "forward_ms": 26.48830006364733,
+      "reverse_ms": 31.246499973349273
+    }
+  ],
+  "configurations": {
+    "B4": {
+      "metrics": {
+        "total": 15,
+        "tp": 4,
+        "tn": 7,
+        "fp": 4,
+        "fn": 0,
+        "uncertain_positive": 0,
+        "uncertain_negative": 0,
+        "uncertain": 0,
+        "coverage": 1.0,
+        "abstention_rate": 0.0,
+        "accuracy_all": 0.7333333333333333,
+        "selective_accuracy": 0.7333333333333333,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      },
+      "performance": {
+        "mean_nli_ms": 111.81234665370236,
+        "mean_decision_ms": 0.003093341365456581,
+        "mean_combined_ms": 111.81543999506782
+      },
+      "decisions": [
+        {
+          "id": "CON-036",
+          "category": "numerical",
+          "expected": true,
+          "prediction": true,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.005200039595365524
+        },
+        {
+          "id": "CON-037",
+          "category": "numerical",
+          "expected": true,
+          "prediction": true,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.005900044925510883
+        },
+        {
+          "id": "CON-038",
+          "category": "negation",
+          "expected": true,
+          "prediction": true,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.002300017513334751
+        },
+        {
+          "id": "CON-039",
+          "category": "negation",
+          "expected": true,
+          "prediction": true,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.0037999125197529793
+        },
+        {
+          "id": "CON-040",
+          "category": "entity",
+          "expected": false,
+          "prediction": true,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.0027999049052596092
+        },
+        {
+          "id": "CON-041",
+          "category": "entity",
+          "expected": false,
+          "prediction": false,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.002900022082030773
+        },
+        {
+          "id": "CON-042",
+          "category": "attribute",
+          "expected": false,
+          "prediction": false,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.002700020559132099
+        },
+        {
+          "id": "CON-043",
+          "category": "attribute",
+          "expected": false,
+          "prediction": false,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.004400033503770828
+        },
+        {
+          "id": "CON-044",
+          "category": "role",
+          "expected": false,
+          "prediction": true,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.002500019036233425
+        },
+        {
+          "id": "CON-045",
+          "category": "role",
+          "expected": false,
+          "prediction": false,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.002700020559132099
+        },
+        {
+          "id": "CON-046",
+          "category": "version",
+          "expected": false,
+          "prediction": false,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.002300017513334751
+        },
+        {
+          "id": "CON-047",
+          "category": "temporal",
+          "expected": false,
+          "prediction": true,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.002900022082030773
+        },
+        {
+          "id": "CON-048",
+          "category": "conditional",
+          "expected": false,
+          "prediction": true,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.001900014467537403
+        },
+        {
+          "id": "CON-049",
+          "category": "paraphrase",
+          "expected": false,
+          "prediction": false,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.002300017513334751
+        },
+        {
+          "id": "CON-050",
+          "category": "paraphrase",
+          "expected": false,
+          "prediction": false,
+          "reason": "Bidirectional NLI threshold.",
+          "decision_ms": 0.001800013706088066
+        }
+      ]
+    },
+    "B5": {
+      "metrics": {
+        "total": 15,
+        "tp": 1,
+        "tn": 5,
+        "fp": 0,
+        "fn": 0,
+        "uncertain_positive": 3,
+        "uncertain_negative": 6,
+        "uncertain": 9,
+        "coverage": 0.4,
+        "abstention_rate": 0.6,
+        "accuracy_all": 0.4,
+        "selective_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "performance": {
+        "mean_nli_ms": 111.81234665370236,
+        "mean_decision_ms": 9.845100025025507,
+        "mean_combined_ms": 121.65744667872787
+      },
+      "decisions": [
+        {
+          "id": "CON-036",
+          "category": "numerical",
+          "expected": true,
+          "prediction": null,
+          "reason": "Object phrases differ.",
+          "decision_ms": 23.935200064443052
+        },
+        {
+          "id": "CON-037",
+          "category": "numerical",
+          "expected": true,
+          "prediction": true,
+          "reason": "Bidirectional contradiction and matching numeric property.",
+          "decision_ms": 23.917300044558942
+        },
+        {
+          "id": "CON-038",
+          "category": "negation",
+          "expected": true,
+          "prediction": null,
+          "reason": "Object phrases differ.",
+          "decision_ms": 20.027999999001622
+        },
+        {
+          "id": "CON-039",
+          "category": "negation",
+          "expected": true,
+          "prediction": null,
+          "reason": "Predicates differ.",
+          "decision_ms": 9.938799892552197
+        },
+        {
+          "id": "CON-040",
+          "category": "entity",
+          "expected": false,
+          "prediction": null,
+          "reason": "Subject phrases differ. | Context phrases differ.",
+          "decision_ms": 16.62220002617687
+        },
+        {
+          "id": "CON-041",
+          "category": "entity",
+          "expected": false,
+          "prediction": null,
+          "reason": "Directional NLI disagreement.",
+          "decision_ms": 0.004200031980872154
+        },
+        {
+          "id": "CON-042",
+          "category": "attribute",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.002600019797682762
+        },
+        {
+          "id": "CON-043",
+          "category": "attribute",
+          "expected": false,
+          "prediction": null,
+          "reason": "Directional NLI disagreement.",
+          "decision_ms": 0.004500034265220165
+        },
+        {
+          "id": "CON-044",
+          "category": "role",
+          "expected": false,
+          "prediction": null,
+          "reason": "Subject phrases differ.",
+          "decision_ms": 16.304300050251186
+        },
+        {
+          "id": "CON-045",
+          "category": "role",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.005200039595365524
+        },
+        {
+          "id": "CON-046",
+          "category": "version",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.002900022082030773
+        },
+        {
+          "id": "CON-047",
+          "category": "temporal",
+          "expected": false,
+          "prediction": null,
+          "reason": "Object phrases differ. | Context phrases differ.",
+          "decision_ms": 13.043000013567507
+        },
+        {
+          "id": "CON-048",
+          "category": "conditional",
+          "expected": false,
+          "prediction": null,
+          "reason": "Context phrases differ. | Complex grammatical structure.",
+          "decision_ms": 23.85980007238686
+        },
+        {
+          "id": "CON-049",
+          "category": "paraphrase",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.004900037311017513
+        },
+        {
+          "id": "CON-050",
+          "category": "paraphrase",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.003600027412176132
+        }
+      ]
+    },
+    "B6": {
+      "metrics": {
+        "total": 15,
+        "tp": 1,
+        "tn": 5,
+        "fp": 0,
+        "fn": 0,
+        "uncertain_positive": 3,
+        "uncertain_negative": 6,
+        "uncertain": 9,
+        "coverage": 0.4,
+        "abstention_rate": 0.6,
+        "accuracy_all": 0.4,
+        "selective_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "performance": {
+        "mean_nli_ms": 111.81234665370236,
+        "mean_decision_ms": 13.136973317402104,
+        "mean_combined_ms": 124.94931997110447
+      },
+      "decisions": [
+        {
+          "id": "CON-036",
+          "category": "numerical",
+          "expected": true,
+          "prediction": null,
+          "reason": "Object phrases differ.",
+          "decision_ms": 31.69169998727739
+        },
+        {
+          "id": "CON-037",
+          "category": "numerical",
+          "expected": true,
+          "prediction": true,
+          "reason": "Bidirectional contradiction and matching numeric property.",
+          "decision_ms": 19.498799927532673
+        },
+        {
+          "id": "CON-038",
+          "category": "negation",
+          "expected": true,
+          "prediction": null,
+          "reason": "Object phrases differ.",
+          "decision_ms": 30.40590009186417
+        },
+        {
+          "id": "CON-039",
+          "category": "negation",
+          "expected": true,
+          "prediction": null,
+          "reason": "Predicates differ.",
+          "decision_ms": 20.325900055468082
+        },
+        {
+          "id": "CON-040",
+          "category": "entity",
+          "expected": false,
+          "prediction": null,
+          "reason": "Subject phrases differ. | Context phrases differ.",
+          "decision_ms": 22.652599960565567
+        },
+        {
+          "id": "CON-041",
+          "category": "entity",
+          "expected": false,
+          "prediction": null,
+          "reason": "Directional NLI disagreement.",
+          "decision_ms": 0.010499963536858559
+        },
+        {
+          "id": "CON-042",
+          "category": "attribute",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.003999914042651653
+        },
+        {
+          "id": "CON-043",
+          "category": "attribute",
+          "expected": false,
+          "prediction": null,
+          "reason": "Directional NLI disagreement.",
+          "decision_ms": 0.0072999391704797745
+        },
+        {
+          "id": "CON-044",
+          "category": "role",
+          "expected": false,
+          "prediction": null,
+          "reason": "Subject phrases differ.",
+          "decision_ms": 24.022199911996722
+        },
+        {
+          "id": "CON-045",
+          "category": "role",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.018900027498602867
+        },
+        {
+          "id": "CON-046",
+          "category": "version",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.00200001522898674
+        },
+        {
+          "id": "CON-047",
+          "category": "temporal",
+          "expected": false,
+          "prediction": null,
+          "reason": "Object phrases differ. | Context phrases differ.",
+          "decision_ms": 24.601400014944375
+        },
+        {
+          "id": "CON-048",
+          "category": "conditional",
+          "expected": false,
+          "prediction": null,
+          "reason": "Context phrases differ. | Complex grammatical structure.",
+          "decision_ms": 23.802299983799458
+        },
+        {
+          "id": "CON-049",
+          "category": "paraphrase",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.0069999368861317635
+        },
+        {
+          "id": "CON-050",
+          "category": "paraphrase",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.004100031219422817
+        }
+      ]
+    },
+    "B7": {
+      "metrics": {
+        "total": 15,
+        "tp": 1,
+        "tn": 5,
+        "fp": 0,
+        "fn": 0,
+        "uncertain_positive": 3,
+        "uncertain_negative": 6,
+        "uncertain": 9,
+        "coverage": 0.4,
+        "abstention_rate": 0.6,
+        "accuracy_all": 0.4,
+        "selective_accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "performance": {
+        "mean_nli_ms": 111.81234665370236,
+        "mean_decision_ms": 12.569860004199048,
+        "mean_combined_ms": 124.3822066579014
+      },
+      "decisions": [
+        {
+          "id": "CON-036",
+          "category": "numerical",
+          "expected": true,
+          "prediction": null,
+          "reason": "Object phrases differ.",
+          "decision_ms": 34.83279992360622
+        },
+        {
+          "id": "CON-037",
+          "category": "numerical",
+          "expected": true,
+          "prediction": true,
+          "reason": "Bidirectional contradiction and matching numeric property.",
+          "decision_ms": 17.684100079350173
+        },
+        {
+          "id": "CON-038",
+          "category": "negation",
+          "expected": true,
+          "prediction": null,
+          "reason": "Object phrases differ.",
+          "decision_ms": 30.692199943587184
+        },
+        {
+          "id": "CON-039",
+          "category": "negation",
+          "expected": true,
+          "prediction": null,
+          "reason": "Predicates differ.",
+          "decision_ms": 17.191600054502487
+        },
+        {
+          "id": "CON-040",
+          "category": "entity",
+          "expected": false,
+          "prediction": null,
+          "reason": "Subject phrases differ. | Context phrases differ.",
+          "decision_ms": 20.9855999564752
+        },
+        {
+          "id": "CON-041",
+          "category": "entity",
+          "expected": false,
+          "prediction": null,
+          "reason": "Directional NLI disagreement.",
+          "decision_ms": 0.006700051017105579
+        },
+        {
+          "id": "CON-042",
+          "category": "attribute",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.00600004568696022
+        },
+        {
+          "id": "CON-043",
+          "category": "attribute",
+          "expected": false,
+          "prediction": null,
+          "reason": "Directional NLI disagreement.",
+          "decision_ms": 0.0071999384090304375
+        },
+        {
+          "id": "CON-044",
+          "category": "role",
+          "expected": false,
+          "prediction": null,
+          "reason": "Subject phrases differ.",
+          "decision_ms": 24.18119995854795
+        },
+        {
+          "id": "CON-045",
+          "category": "role",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.006200047209858894
+        },
+        {
+          "id": "CON-046",
+          "category": "version",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.003700028173625469
+        },
+        {
+          "id": "CON-047",
+          "category": "temporal",
+          "expected": false,
+          "prediction": null,
+          "reason": "Object phrases differ. | Context phrases differ.",
+          "decision_ms": 20.890000043436885
+        },
+        {
+          "id": "CON-048",
+          "category": "conditional",
+          "expected": false,
+          "prediction": null,
+          "reason": "Context phrases differ. | Complex grammatical structure.",
+          "decision_ms": 22.053899941965938
+        },
+        {
+          "id": "CON-049",
+          "category": "paraphrase",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.003800028935074806
+        },
+        {
+          "id": "CON-050",
+          "category": "paraphrase",
+          "expected": false,
+          "prediction": false,
+          "reason": "Both NLI scores below threshold.",
+          "decision_ms": 0.002900022082030773
+        }
+      ]
+    }
+  },
+  "post_test_tuning_allowed": false,
+  "independently_blinded": false
+}
