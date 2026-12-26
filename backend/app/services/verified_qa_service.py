@@ -36,6 +36,12 @@ from app.services.nli_provider import (
     get_nli_provider,
 )
 
+from app.schemas.conflict import ConflictAnalysis
+
+from app.services.conflict_analysis_service import (
+    analyze_conflicts,
+)
+
 
 MAX_QUERY_LENGTH = 4000
 
@@ -72,6 +78,7 @@ def answer_question(
     candidate_k: int = DEFAULT_CANDIDATE_K,
     rerank_k: int = DEFAULT_RERANK_K,
     context_aware: bool = False,
+    enable_conflict_analysis: bool = False,
 ) -> VerifiedQAResponse:
 
     pipeline_start = perf_counter()
@@ -145,6 +152,12 @@ def answer_question(
             "<= candidate_k <= 100."
         )
 
+    if type(enable_conflict_analysis) is not bool:
+
+        raise TypeError(
+            "enable_conflict_analysis must be a boolean."
+        )
+
     # -----------------------------------------
     # Stage 2: Authorized retrieval
     # -----------------------------------------
@@ -192,6 +205,15 @@ def answer_question(
                 "Unexpected document in evidence context."
             )
 
+    # Optional analysis of authorized source evidence.
+
+    conflict_analysis = ConflictAnalysis()
+
+    if enable_conflict_analysis:
+
+        conflict_analysis = analyze_conflicts(
+        context
+    )
     generation_ms = 0.0
 
     verification_ms = 0.0
@@ -296,6 +318,7 @@ def answer_question(
         verification_ms=verification_ms,
         filtering_ms=filtering_ms,
         total_ms=elapsed_ms(pipeline_start),
+        conflict_analysis_ms=conflict_analysis.elapsed_ms,
     )
 
     # -----------------------------------------
@@ -308,4 +331,5 @@ def answer_question(
         evidence=evidence,
         retrieval=statistics,
         timings=timings,
+        conflict_analysis=conflict_analysis,
     )

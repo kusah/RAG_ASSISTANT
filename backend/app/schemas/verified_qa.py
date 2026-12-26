@@ -10,6 +10,9 @@ from pydantic import (
 from app.schemas.verified_answer import VerifiedAnswer
 
 
+from app.schemas.conflict import ConflictAnalysis
+
+
 class QAEvidence(BaseModel):
 
     model_config = ConfigDict(
@@ -121,6 +124,12 @@ class RetrievalStatistics(BaseModel):
 
 class PipelineTimings(BaseModel):
 
+    conflict_analysis_ms: float = Field(
+        default=0.0,
+        ge=0,
+    )
+
+
     model_config = ConfigDict(
         strict=True,
         frozen=True,
@@ -150,6 +159,7 @@ class PipelineTimings(BaseModel):
             + self.generation_ms
             + self.verification_ms
             + self.filtering_ms
+            + self.conflict_analysis_ms
         )
 
     @model_validator(mode="after")
@@ -170,6 +180,88 @@ class PipelineTimings(BaseModel):
 
 
 class VerifiedQAResponse(BaseModel):
+
+    conflict_analysis: ConflictAnalysis = Field(
+        default_factory=ConflictAnalysis,
+    )
+
+    @model_validator(mode="after")
+    def validate_conflict_provenance(self):
+
+        analysis = self.conflict_analysis
+
+        evidence_map = {
+            item.evidence_id: item
+            for item in self.evidence
+        }
+
+        document_ids = {
+            item.document_id
+            for item in self.evidence
+        }
+
+        if analysis.status in {
+            "completed", "partial", "failed"
+        } and len(document_ids) < 2:
+
+            raise ValueError(
+                "Cross-document analysis requires "
+                "multiple evidence documents."
+            )
+
+        if (
+            analysis.status == "not_applicable"
+            and len(document_ids) >= 2
+        ):
+            raise ValueError(
+                "Multiple evidence documents are available."
+            )
+
+        for claim in analysis.claims:
+
+            evidence = evidence_map.get(
+                claim.evidence_id
+            )
+
+            if evidence is None:
+                raise ValueError(
+                    "Conflict claim references unavailable evidence."
+                )
+
+            if claim.document_id != evidence.document_id:
+                raise ValueError(
+                    "Conflict claim document mismatch."
+                )
+
+            if not (
+                0 <= claim.start_char
+                < claim.end_char
+                <= len(evidence.text)
+            ):
+                raise ValueError(
+                    "Conflict claim offsets exceed evidence bounds."
+                )
+
+            original = evidence.text[
+                claim.start_char:claim.end_char
+            ]
+
+            if original != claim.text:
+                raise ValueError(
+                    "Conflict claim text does not match evidence."
+                )
+
+        if abs(
+            analysis.elapsed_ms
+            - self.timings.conflict_analysis_ms
+        ) > 0.001:
+
+            raise ValueError(
+                "Conflict analysis timing mismatch."
+            )
+
+        return self
+
 
     model_config = ConfigDict(
         strict=True,

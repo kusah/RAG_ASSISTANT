@@ -25,6 +25,12 @@ from app.services.verified_qa_service import (
     answer_question,
 )
 
+from app.schemas.conflict import ConflictAnalysis
+
+from app.services.conflict_analysis_service import (
+    analyze_conflicts as run_conflicts,
+)
+
 
 MODULE = "app.services.verified_qa_service"
 
@@ -961,6 +967,254 @@ class TestVerifiedQAService(unittest.TestCase):
         )
 
         self.retrieval.assert_called_once()
+
+
+
+    def make_conflict_test_context(self):
+
+        second = self.make_item(
+            evidence_id="E2",
+            chunk_id="synthetic_chunk_1",
+            document_id=2,
+            document_name="second.pdf",
+            text="The maximum PDF upload size is 50 MB.",
+        )
+
+        context = self.make_context(
+            self.item,
+            second,
+        )
+
+        self.retrieval.return_value = [
+            Mock(),
+            Mock(),
+        ]
+
+        self.context_builder.return_value = context
+
+        return context
+
+    def test_conflict_analysis_disabled_by_default(self):
+
+        analyzer = self.start_patch(
+            "analyze_conflicts"
+        )
+
+        response = self.run_pipeline()
+
+        self.assertEqual(
+            response.conflict_analysis.status,
+            "not_run",
+        )
+
+        self.assertEqual(
+            response.timings.conflict_analysis_ms,
+            0.0,
+        )
+
+        analyzer.assert_not_called()
+
+    def test_invalid_conflict_analysis_flag(self):
+
+        analyzer = self.start_patch(
+            "analyze_conflicts"
+        )
+
+        for value in ("true", 1, None, []):
+
+            with self.subTest(value=value):
+
+                self.assert_invalid_input(
+                    exception=TypeError,
+                    enable_conflict_analysis=value,
+                )
+
+        analyzer.assert_not_called()
+
+    def test_conflict_analysis_empty_context(self):
+
+        self.retrieval.return_value = []
+
+        self.context_builder.return_value = (
+            self.make_context()
+        )
+
+        analyzer = self.start_patch(
+            "analyze_conflicts",
+            wraps=run_conflicts,
+        )
+
+        response = self.run_pipeline(
+            enable_conflict_analysis=True,
+        )
+
+        self.assertEqual(
+            response.conflict_analysis.status,
+            "not_applicable",
+        )
+
+        analyzer.assert_called_once()
+
+        self.generation.assert_not_called()
+        self.nli.assert_not_called()
+
+    def test_conflict_analysis_single_document(self):
+
+        analyzer = self.start_patch(
+            "analyze_conflicts",
+            wraps=run_conflicts,
+        )
+
+        response = self.run_pipeline(
+            enable_conflict_analysis=True,
+        )
+
+        self.assertEqual(
+            response.conflict_analysis.status,
+            "not_applicable",
+        )
+
+        analyzer.assert_called_once_with(
+            self.context
+        )
+
+    def test_conflict_analysis_multiple_documents(self):
+
+        context = self.make_conflict_test_context()
+
+        conflict_provider = Mock()
+
+        conflict_provider.predict.return_value = (
+            self.make_prediction("supported")
+        )
+
+        analyzer = self.start_patch(
+            "analyze_conflicts",
+            side_effect=lambda evidence: run_conflicts(
+                evidence,
+                provider=conflict_provider,
+            ),
+        )
+
+        response = self.run_pipeline(
+            enable_conflict_analysis=True,
+        )
+
+        self.assertEqual(
+            response.conflict_analysis.status,
+            "completed",
+        )
+
+        self.assertEqual(
+            response.conflict_analysis.statistics.evaluated_pairs,
+            1,
+        )
+
+        self.assertEqual(
+            response.timings.conflict_analysis_ms,
+            response.conflict_analysis.elapsed_ms,
+        )
+
+        self.assertEqual(
+            conflict_provider.predict.call_count,
+            2,
+        )
+
+        analyzer.assert_called_once_with(context)
+
+    def test_conflict_analysis_failure_preserves_answer(self):
+
+        self.make_conflict_test_context()
+
+        conflict_provider = Mock()
+
+        conflict_provider.predict.side_effect = RuntimeError(
+            "Conflict inference failed."
+        )
+
+        analyzer = self.start_patch(
+            "analyze_conflicts",
+            side_effect=lambda evidence: run_conflicts(
+                evidence,
+                provider=conflict_provider,
+            ),
+        )
+
+        response = self.run_pipeline(
+            enable_conflict_analysis=True,
+        )
+
+        self.assertEqual(
+            response.conflict_analysis.status,
+            "failed",
+        )
+
+        self.assertEqual(
+            response.conflict_analysis.statistics.failed_pairs,
+            1,
+        )
+
+        self.assertEqual(
+            response.answer.status,
+            "verified",
+        )
+
+        analyzer.assert_called_once()
+
+    def test_conflict_analysis_respects_document_scope(self):
+
+        self.make_conflict_test_context()
+
+        analyzer = self.start_patch(
+            "analyze_conflicts"
+        )
+
+        with self.assertRaises(RuntimeError):
+
+            self.run_pipeline(
+                document_id=1,
+                enable_conflict_analysis=True,
+            )
+
+        analyzer.assert_not_called()
+        self.generation.assert_not_called()
+
+    def test_conflict_analysis_independent_of_generated_claims(self):
+
+        self.make_conflict_test_context()
+
+        self.generation.return_value = (
+            self.make_answer(
+                status="insufficient_evidence"
+            )
+        )
+
+        conflict_provider = Mock()
+
+        conflict_provider.predict.return_value = (
+            self.make_prediction("supported")
+        )
+
+        analyzer = self.start_patch(
+            "analyze_conflicts",
+            side_effect=lambda evidence: run_conflicts(
+                evidence,
+                provider=conflict_provider,
+            ),
+        )
+
+        response = self.run_pipeline(
+            enable_conflict_analysis=True,
+        )
+
+        self.assertEqual(
+            response.conflict_analysis.status,
+            "completed",
+        )
+
+        analyzer.assert_called_once()
+
+        self.nli.assert_not_called()
 
 
 if __name__ == "__main__":

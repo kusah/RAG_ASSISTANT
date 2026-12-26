@@ -1,0 +1,1 @@
+"""Production linguistic conflict qualification."""
