@@ -13,6 +13,8 @@ from app.schemas.verified_answer import VerifiedAnswer
 
 from app.schemas.conflict import ConflictAnalysis
 
+from pydantic import field_validator
+
 
 class QAEvidence(BaseModel):
 
@@ -394,5 +396,78 @@ class VerifiedQAResponse(BaseModel):
                     raise ValueError(
                         "Claim references unavailable evidence."
                     )
+
+        return self
+
+
+class VerifiedQARequest(BaseModel):
+
+    model_config = ConfigDict(
+        strict=True,
+        frozen=True,
+        extra="forbid",
+        allow_inf_nan=False,
+    )
+
+    query: str = Field(
+        min_length=1,
+        max_length=4000,
+    )
+
+    document_id: int | None = Field(
+        default=None,
+        gt=0,
+    )
+
+    top_k: int = Field(
+        default=5,
+        ge=1,
+        le=100,
+    )
+
+    candidate_k: int = Field(
+        default=20,
+        ge=1,
+        le=100,
+    )
+
+    rerank_k: int = Field(
+        default=10,
+        ge=1,
+        le=100,
+    )
+
+    context_aware: bool = False
+
+    enable_conflict_analysis: bool = False
+
+    answer_mode: Literal[
+        "generative",
+        "extractive",
+    ] = "generative"
+
+    @field_validator("query", mode="before")
+    @classmethod
+    def normalize_query(cls, value):
+
+        if isinstance(value, str):
+
+            return value.strip()
+
+        return value
+
+    @model_validator(mode="after")
+    def validate_retrieval_parameters(self):
+
+        if not (
+            self.top_k
+            <= self.rerank_k
+            <= self.candidate_k
+        ):
+
+            raise ValueError(
+                "Expected top_k <= rerank_k "
+                "<= candidate_k <= 100."
+            )
 
         return self
