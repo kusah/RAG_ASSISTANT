@@ -1,4 +1,4 @@
-
+from typing import Literal
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -8,6 +8,7 @@ from pydantic import (
 )
 
 from app.schemas.verified_answer import VerifiedAnswer
+
 
 
 from app.schemas.conflict import ConflictAnalysis
@@ -184,6 +185,11 @@ class VerifiedQAResponse(BaseModel):
     conflict_analysis: ConflictAnalysis = Field(
         default_factory=ConflictAnalysis,
     )
+
+    answer_mode: Literal[
+        "generative",
+        "extractive",
+    ] = "generative"
 
     @model_validator(mode="after")
     def validate_conflict_provenance(self):

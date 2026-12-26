@@ -42,6 +42,9 @@ from app.services.conflict_analysis_service import (
     analyze_conflicts,
 )
 
+from app.services.extractive_answer_service import (
+    generate_extractive_answer,
+)
 
 MAX_QUERY_LENGTH = 4000
 
@@ -79,7 +82,24 @@ def answer_question(
     rerank_k: int = DEFAULT_RERANK_K,
     context_aware: bool = False,
     enable_conflict_analysis: bool = False,
+    answer_mode: str = "generative",
 ) -> VerifiedQAResponse:
+
+
+    if type(answer_mode) is not str:
+
+        raise TypeError(
+            "answer_mode must be a string."
+        )
+
+    if answer_mode not in (
+        "generative",
+        "extractive",
+    ):
+
+        raise ValueError(
+            "answer_mode must be generative or extractive."
+        )
 
     pipeline_start = perf_counter()
 
@@ -237,12 +257,23 @@ def answer_question(
 
         stage_start = perf_counter()
 
-        generated_answer = (
-            generate_structured_answer(
-                query=query,
-                context=context,
+        if answer_mode == "generative":
+
+            generated_answer = (
+                generate_structured_answer(
+                    query=query,
+                    context=context,
+                )
             )
-        )
+
+        else:
+
+            generated_answer = (
+                generate_extractive_answer(
+                    query=query,
+                    context=context,
+                )
+            )
 
         generation_ms = elapsed_ms(stage_start)
 
@@ -332,4 +363,5 @@ def answer_question(
         retrieval=statistics,
         timings=timings,
         conflict_analysis=conflict_analysis,
+        answer_mode=answer_mode,
     )

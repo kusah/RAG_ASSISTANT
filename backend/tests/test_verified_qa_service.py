@@ -1215,7 +1215,242 @@ class TestVerifiedQAService(unittest.TestCase):
         analyzer.assert_called_once()
 
         self.nli.assert_not_called()
+    def test_answer_mode_default_generative(self):
 
+        with patch(
+            f"{MODULE}.generate_extractive_answer"
+        ) as extractive:
+
+            response = self.run_pipeline()
+
+        self.assertEqual(
+            response.answer_mode,
+            "generative",
+        )
+
+        self.assertEqual(
+            response.model_dump()["answer_mode"],
+            "generative",
+        )
+
+        extractive.assert_not_called()
+
+
+    def test_answer_mode_explicit_generative(self):
+
+        with patch(
+            f"{MODULE}.generate_extractive_answer"
+        ) as extractive:
+
+            response = self.run_pipeline(
+                answer_mode="generative"
+            )
+
+        self.assertEqual(
+            response.answer_mode,
+            "generative",
+        )
+
+        extractive.assert_not_called()
+
+
+    def test_answer_mode_extractive_real_service(self):
+
+        import numpy as np
+
+        with (
+            patch(
+                f"{MODULE}.generate_structured_answer"
+            ) as generative,
+
+            patch(
+                "app.services.extractive_answer_service."
+                "score_sentences",
+                return_value=np.array([5.0]),
+            ) as scorer,
+        ):
+
+            response = self.run_pipeline(
+                answer_mode="extractive"
+            )
+
+        generative.assert_not_called()
+
+        scorer.assert_called_once()
+
+        self.assertEqual(
+            response.answer_mode,
+            "extractive",
+        )
+
+        self.assertEqual(
+            response.answer.status,
+            "verified",
+        )
+
+        candidates = (
+            scorer.call_args.kwargs["candidates"]
+        )
+
+        self.assertEqual(
+            candidates[0].text,
+            self.text,
+        )
+
+        self.assertEqual(
+            candidates[0].evidence_ids,
+            ("E1",),
+        )
+
+
+    def test_answer_mode_extractive_abstention(self):
+
+        import numpy as np
+
+        with (
+            patch(
+                f"{MODULE}.generate_structured_answer"
+            ) as generative,
+
+            patch(
+                f"{MODULE}.get_nli_provider"
+            ) as provider,
+
+            patch(
+                "app.services.extractive_answer_service."
+                "score_sentences",
+                return_value=np.array([-5.0]),
+            ),
+        ):
+
+            response = self.run_pipeline(
+                answer_mode="extractive"
+            )
+
+        self.assertEqual(
+            response.answer_mode,
+            "extractive",
+        )
+
+        self.assertEqual(
+            response.answer.status,
+            "insufficient_evidence",
+        )
+
+        generative.assert_not_called()
+
+        provider.assert_not_called()
+
+
+    def test_answer_mode_invalid_string(self):
+
+        for value in (
+            "",
+            "unknown",
+            "GENERATIVE",
+            " extractive ",
+        ):
+
+            with self.subTest(value=value):
+
+                self.assert_invalid_input(
+                    exception=ValueError,
+                    answer_mode=value,
+                )
+
+
+    def test_answer_mode_invalid_type(self):
+
+        for value in (
+            None,
+            True,
+            1,
+            [],
+        ):
+
+            with self.subTest(value=value):
+
+                self.assert_invalid_input(
+                    exception=TypeError,
+                    answer_mode=value,
+                )
+
+
+    def test_answer_mode_extractive_empty_context(self):
+
+        with (
+            patch(
+                f"{MODULE}.search_reranked_chunks",
+                return_value=[],
+            ),
+
+            patch(
+                f"{MODULE}.build_evidence_context",
+                return_value=self.make_context(),
+            ),
+
+            patch(
+                f"{MODULE}.generate_structured_answer"
+            ) as generative,
+
+            patch(
+                f"{MODULE}.generate_extractive_answer"
+            ) as extractive,
+
+            patch(
+                f"{MODULE}.get_nli_provider"
+            ) as provider,
+        ):
+
+            response = self.run_pipeline(
+                answer_mode="extractive"
+            )
+
+        self.assertEqual(
+            response.answer.status,
+            "insufficient_evidence",
+        )
+
+        self.assertEqual(
+            response.answer_mode,
+            "extractive",
+        )
+
+        generative.assert_not_called()
+
+        extractive.assert_not_called()
+
+        provider.assert_not_called()
+
+
+    def test_answer_mode_extractive_no_silent_fallback(self):
+
+        from app.services.extractive_answer_service import (
+            ExtractiveAnswerError,
+        )
+
+        with (
+            patch(
+                f"{MODULE}.generate_structured_answer"
+            ) as generative,
+
+            patch(
+                f"{MODULE}.generate_extractive_answer",
+                side_effect=ExtractiveAnswerError(
+                    "Local inference failed."
+                ),
+            ),
+        ):
+
+            with self.assertRaises(
+                ExtractiveAnswerError
+            ):
+
+                self.run_pipeline(
+                    answer_mode="extractive"
+                )
+
+        generative.assert_not_called()
 
 if __name__ == "__main__":
 
