@@ -23,7 +23,16 @@ from app.services.reranking_service import (
 from app.services.citation_validation_service import (
     validate_citations,
 )
+from app.services.source_claim_extraction_service import (
+    get_sentencizer,
+)
 
+
+LIST_ITEM_PATTERN = re.compile(
+    r"(?m)^[ \t]*"
+    r"(?:[-*\u2022\u25aa\u2023]|\d{1,3}[.)])"
+    r"[ \t]+(?=\S)"
+)
 
 MAX_QUERY_LENGTH = 4000
 MAX_SENTENCE_LENGTH = 1000
@@ -48,21 +57,64 @@ class ExtractiveAnswerError(RuntimeError):
 def split_sentences(text: str) -> list[str]:
 
     if not isinstance(text, str):
-        raise TypeError("Evidence text must be a string.")
+
+        raise TypeError(
+            "Evidence text must be a string."
+        )
 
     if not text.strip():
         return []
 
-    sentences = re.split(
-        r"(?<=[.!?])\s+(?=[A-Z0-9])",
-        text,
-    )
+    # Separate explicit list items without treating
+    # ordinary PDF line wraps as sentence boundaries.
 
-    return [
-        sentence.strip()
-        for sentence in sentences
-        if sentence.strip()
-    ]
+    blocks = []
+
+    start = 0
+
+    for match in LIST_ITEM_PATTERN.finditer(text):
+
+        block = text[start:match.start()]
+
+        if block.strip():
+            blocks.append(block)
+
+        # Exclude list markers from candidate text.
+        start = match.end()
+
+    final_block = text[start:]
+
+    if final_block.strip():
+        blocks.append(final_block)
+
+    nlp = get_sentencizer()
+
+    sentences = []
+
+    for block in blocks:
+
+        doc = nlp(block)
+
+        for sentence in doc.sents:
+
+            candidate = block[
+                sentence.start_char:sentence.end_char
+            ].strip()
+
+            if not candidate:
+                continue
+
+            # Questions are not factual answer claims.
+            if candidate.rstrip("\"'”’").endswith("?"):
+                continue
+
+            # Skip headings and incomplete introductions.
+            if candidate.endswith(":"):
+                continue
+
+            sentences.append(candidate)
+
+    return sentences
 
 
 def collect_sentence_candidates(

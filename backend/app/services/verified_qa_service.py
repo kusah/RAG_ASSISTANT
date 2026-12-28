@@ -46,6 +46,10 @@ from app.services.extractive_answer_service import (
     generate_extractive_answer,
 )
 
+from app.services.source_matched_excerpt_service import (
+    build_source_matched_excerpts,
+)
+
 MAX_QUERY_LENGTH = 4000
 
 DEFAULT_TOP_K = 5
@@ -308,6 +312,21 @@ def answer_question(
         verifications=verifications,
     )
 
+    # Construct unverified source excerpts separately
+    # without changing semantic verification results.
+
+    source_matched_excerpts = ()
+
+    if answer_mode == "extractive":
+
+        source_matched_excerpts = (
+            build_source_matched_excerpts(
+                answer=verified_answer,
+                context=context,
+                conflict_analysis=conflict_analysis,
+            )
+        )
+
     filtering_ms = elapsed_ms(stage_start)
 
     # -----------------------------------------
@@ -364,4 +383,6 @@ def answer_question(
         timings=timings,
         conflict_analysis=conflict_analysis,
         answer_mode=answer_mode,
+
+        source_matched_excerpts=source_matched_excerpts,
     )

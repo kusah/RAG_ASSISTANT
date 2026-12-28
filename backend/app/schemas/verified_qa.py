@@ -182,6 +182,50 @@ class PipelineTimings(BaseModel):
         return self
 
 
+
+class SourceMatchedExcerpt(BaseModel):
+
+    model_config = ConfigDict(
+        strict=True,
+        frozen=True,
+        extra="forbid",
+    )
+
+    status: Literal[
+        "source_matched_unverified"
+    ] = "source_matched_unverified"
+
+    evidence_id: str = Field(
+        pattern=r"^E[1-9][0-9]*$"
+    )
+
+    text: str = Field(
+        min_length=1,
+        max_length=1000,
+    )
+
+    start_char: int = Field(ge=0)
+
+    end_char: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def validate_span(self):
+
+        if not self.text.strip():
+            raise ValueError("Source excerpt cannot be blank.")
+
+        if self.start_char >= self.end_char:
+            raise ValueError("Invalid source excerpt offsets.")
+
+        if (
+            self.end_char - self.start_char
+            != len(self.text)
+        ):
+            raise ValueError("Source excerpt length mismatch.")
+
+        return self
+
+
 class VerifiedQAResponse(BaseModel):
 
     conflict_analysis: ConflictAnalysis = Field(
@@ -283,6 +327,14 @@ class VerifiedQAResponse(BaseModel):
     )
 
     answer: VerifiedAnswer
+
+    source_matched_excerpts: tuple[
+        SourceMatchedExcerpt, ...
+    ] = Field(
+        default=(),
+        max_length=20,
+    )
+
 
     evidence: tuple[QAEvidence, ...] = Field(
         default=(),
@@ -396,6 +448,113 @@ class VerifiedQAResponse(BaseModel):
                     raise ValueError(
                         "Claim references unavailable evidence."
                     )
+
+        return self
+
+
+
+    @model_validator(mode="after")
+    def validate_source_matched_excerpts(self):
+
+        if not self.source_matched_excerpts:
+            return self
+
+        if self.answer_mode != "extractive":
+            raise ValueError(
+                "Source excerpts require extractive mode."
+            )
+
+        if self.answer.status not in {
+            "insufficient_evidence",
+            "partially_verified",
+        }:
+            raise ValueError(
+                "Source excerpts require unverified claims."
+            )
+
+        if (
+            self.answer.source_conflict
+            or self.answer.conflicting_claims
+            or any(
+                finding.decision != "no_conflict_detected"
+                for finding in self.conflict_analysis.findings
+            )
+        ):
+            raise ValueError(
+                "Source excerpts unavailable during conflict."
+            )
+
+        evidence_map = {
+            item.evidence_id: item
+            for item in self.evidence
+        }
+
+        seen = set()
+
+        for excerpt in self.source_matched_excerpts:
+
+            evidence = evidence_map.get(
+                excerpt.evidence_id
+            )
+
+            if evidence is None:
+                raise ValueError(
+                    "Source excerpt references unknown evidence."
+                )
+
+            if excerpt.text in seen:
+                raise ValueError(
+                    "Duplicate source excerpt."
+                )
+
+            seen.add(excerpt.text)
+
+            if excerpt.end_char > len(evidence.text):
+                raise ValueError(
+                    "Source excerpt exceeds evidence bounds."
+                )
+
+            original = evidence.text[
+                excerpt.start_char:excerpt.end_char
+            ]
+
+            if original != excerpt.text:
+                raise ValueError(
+                    "Source excerpt does not match evidence."
+                )
+
+            matches = [
+                claim
+                for claim in self.answer.rejected_claims
+                if claim.status == "unsupported"
+                and claim.claim == excerpt.text
+            ]
+
+            if len(matches) != 1:
+                raise ValueError(
+                    "Source excerpt requires an unsupported claim."
+                )
+
+            claim = matches[0]
+
+            cited_ids = {
+                result.evidence_id
+                for result in claim.evidence_results
+            }
+
+            if excerpt.evidence_id not in cited_ids:
+                raise ValueError(
+                    "Source excerpt is not cited by the claim."
+                )
+
+            if any(
+                result.prediction.contradiction >= 0.80
+                or result.prediction.entailment >= 0.80
+                for result in claim.evidence_results
+            ):
+                raise ValueError(
+                    "Source excerpt requires inconclusive NLI."
+                )
 
         return self
 
