@@ -5,9 +5,11 @@
 
 ![Python](https://img.shields.io/badge/Python-3.11-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-Typed_UI-3178C6)
 ![PyTorch](https://img.shields.io/badge/PyTorch-CPU_Inference-EE4C2C)
 ![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Database-orange)
-![Tests](https://img.shields.io/badge/Regression_Tests-215_Passed-brightgreen)
+![Tests](https://img.shields.io/badge/Regression_Tests-1308_Passed-brightgreen)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED)
 ![Status](https://img.shields.io/badge/Status-Active_Development-yellow)
 
@@ -26,10 +28,13 @@ The project combines information retrieval, deep learning,
 backend engineering, data integrity, authentication,
 and automated software testing.
 
-> Development status: Core retrieval and verification
-> components are implemented and tested. Complete QA
-> orchestration, public QA API, frontend, and production
-> deployment are under development.
+> **Development status: Active Development**
+>
+> The authenticated QA API, offline extractive QA pipeline,
+> cross-document conflict detection, and React frontend are
+> implemented. Production deployment, live external LLM
+> reliability, and continuous feedback integration remain
+> under development.
 
 ---
 
@@ -44,7 +49,10 @@ and automated software testing.
 - [Retrieval Evaluation](#retrieval-evaluation)
 - [Structured Answer Generation](#structured-answer-generation)
 - [Neural Claim Verification](#neural-claim-verification)
+- [Conflict Detection Research](#conflict-detection-research)
 - [Answer Filtering](#answer-filtering)
+- [Provenance-Aware QA](#provenance-aware-qa)
+- [Frontend Workspace](#frontend-workspace)
 - [Security and Data Integrity](#security-and-data-integrity)
 - [Testing and Validation](#testing-and-validation)
 - [Project Structure](#project-structure)
@@ -88,6 +96,8 @@ and independent neural claim verification.
 - Duplicate document detection.
 - PDF format and size validation.
 - Document processing lifecycle management.
+- Authenticated, paginated document library.
+- User-specific document listing and upload interface.
 - Transaction rollback and best-effort cleanup on failure.
 
 ### Advanced Information Retrieval
@@ -106,6 +116,9 @@ and independent neural claim verification.
 - Provider-independent LLM abstraction.
 - Gemini integration through an OpenAI-compatible API.
 - Structured JSON answer generation.
+- Offline extractive question answering.
+- Source-preserving sentence and list-item extraction.
+- Explicit extractive and generative answer modes.
 - Atomic factual claims.
 - Evidence ID validation.
 - Explicit insufficient-evidence responses.
@@ -119,6 +132,9 @@ and independent neural claim verification.
 - Independent claim-level verification.
 - Configurable verification thresholds.
 - Multi-evidence conflict detection.
+- B7 cross-document conflict detection.
+- Selective classification and uncertainty handling.
+- Provenance-aware unverified source excerpts.
 - Unsupported claim filtering.
 - Preservation of generation-stage conflict warnings.
 - Fail-closed verification behaviour.
@@ -126,6 +142,9 @@ and independent neural claim verification.
 ### Software Engineering
 
 - Modular FastAPI backend.
+- React and TypeScript frontend.
+- Authenticated question-answering REST API.
+- Protected frontend routes and memory-based JWT sessions.
 - SQLAlchemy ORM.
 - Pydantic schema validation.
 - Alembic database migrations.
@@ -137,58 +156,64 @@ and independent neural claim verification.
 
 ## System Architecture
 
-VeritasRAG follows a modular monolithic architecture
-with separate ingestion, retrieval, generation, and
-verification components.
-
-The following diagram represents the target end-to-end
-workflow. Individual components are implemented and tested;
-central QA orchestration is currently under development.
+VeritasRAG uses a modular full-stack architecture with an
+authenticated React frontend and FastAPI backend.
 
 ```mermaid
 flowchart TD
 
-    U[Authenticated User] --> A[FastAPI Backend]
+    U[User] --> F[React and TypeScript Frontend]
+    F --> A[Authenticated FastAPI API]
 
-    A --> B[PDF Upload]
-    B --> C[PDF Validation]
-    C --> D[SHA-256 Integrity Check]
-    D --> E[Page-Aware Text Extraction]
-    E --> F[Chunking]
-    F --> G[MiniLM Embeddings]
-    G --> H[(ChromaDB)]
+    A --> B[PDF Ingestion]
+    B --> C[Validation and SHA-256 Integrity]
+    C --> D[Page-Aware Chunking]
+    D --> E[MiniLM Embeddings]
+    E --> H[(ChromaDB)]
+    C --> I[(SQLite Metadata)]
 
-    D --> I[(Relational Database)]
-
-    A --> J[User Question]
+    A --> J[Question Answering]
     J --> K[Authorization-Aware Retrieval]
-
     I --> K
     H --> K
 
     K --> L[Dense Vector Search]
-    K --> M[BM25 Lexical Search]
+    K --> M[BM25 Search]
 
-    L --> N[Reciprocal Rank Fusion]
+    L --> N[RRF Fusion]
     M --> N
 
     N --> O[Cross-Encoder Reranking]
-    O --> P[Evidence Context]
+    O --> P[Authorized Evidence Context]
 
-    P --> Q[Gemini LLM]
-    Q --> R[Structured Claims]
-    R --> S[Citation Validation]
+    P --> Q{Answer Mode}
 
-    P --> T[Local NLI Model]
+    Q -->|Extractive| R[Local Sentence Selection]
+    Q -->|Generative| S[External LLM Structured Generation]
+
+    R --> T[Citation Validation]
     S --> T
 
-    T --> V[Claim Verification]
-    V --> W[Answer Filtering]
+    T --> V[Local NLI Claim Verification]
+    V --> W[Verified Answer Filtering]
 
-    W --> X[Verified Response]
-    W --> Y[Insufficient Evidence]
-    W --> Z[Conflict Warning]
+    P --> X[Optional B7 Conflict Analysis]
+
+    W --> Y[Provenance-Aware Excerpts]
+    P --> Y
+    X --> Y
+
+    Y --> Z[Validated QA Response]
+    X --> Z
+
+    Z --> F
 ```
+
+Extractive QA can execute without an external generative
+LLM once the required local models are cached.
+
+Generative mode requires a configured external provider
+and remains subject to structured-response validation.
 
 ---
 
@@ -220,7 +245,10 @@ flowchart TD
 | Testing | unittest, unittest.mock |
 | Containerization | Docker |
 | Version control | Git and GitHub |
-| Planned frontend | React, TypeScript, Tailwind CSS |
+| Frontend | React, TypeScript, Tailwind CSS |
+| Frontend tooling | Vite |
+| Frontend routing | React Router |
+| Sentence segmentation | spaCy |
 | Planned production database | PostgreSQL |
 
 ---
@@ -507,8 +535,12 @@ and validated locally rather than guaranteed through
 provider-enforced JSON schemas.
 
 Live provider connectivity and plain-text generation have
-been tested using synthetic inputs. Live structured
-generation integration remains a development milestone.
+previously been tested using synthetic inputs.
+
+The generative QA route is implemented. However, live
+structured-response reliability is still under validation,
+and invalid provider responses are rejected rather than
+silently accepted.
 
 ---
 
@@ -617,6 +649,52 @@ factual correctness.
 
 ---
 
+## Conflict Detection Research
+
+VeritasRAG includes B0-B7 experimental conflict detection
+configurations combining bidirectional NLI, structural
+comparability, numerical property analysis, duration scope,
+and semantic qualification.
+
+The selected B7 configuration was frozen before reserved
+test evaluation.
+
+### Reserved Conflict Evaluation
+
+The reserved dataset contained 15 statement pairs,
+including four positive conflict examples.
+
+| Metric | B4 | B7 |
+|---|---:|---:|
+| Precision | 50.00% | 100.00% |
+| Recall | 100.00% | 25.00% |
+| F1-score | 66.67% | 40.00% |
+| Coverage | 100.00% | 40.00% |
+| Selective accuracy | 73.33% | 100.00% |
+| False-positive conflicts | 4 | 0 |
+| Uncertain decisions | 0 | 9 |
+
+B7 prioritized conservative conflict declarations over
+coverage. Its perfect observed precision was based on
+one predicted positive conflict, and selective accuracy
+was measured on six non-abstained decisions.
+
+These small-sample results do not establish perfect
+real-world conflict detection.
+
+The frozen B7 algorithm is integrated as an optional
+cross-document analysis stage in the production QA pipeline.
+
+Conflict findings remain separate from individual claim
+verification. Individually supported claims may still
+disagree across documents.
+
+Detailed report:
+
+[Conflict detection benchmark](backend/evaluation/offline_qa/conflict_benchmark_report.md)
+
+---
+
 ## Answer Filtering
 
 After neural verification, generated claims are separated
@@ -706,6 +784,72 @@ returning the original unverified answer.
 
 ---
 
+## Provenance-Aware QA
+
+Real academic document testing identified cases where
+correctly retrieved source statements were rejected by NLI.
+
+Sentence extraction was improved using spaCy segmentation
+and numbered-list and bullet-point handling.
+
+### Alternative NLI Model Experiment
+
+A development benchmark compared MiniLM2, DeBERTa, and a
+simulated conditional cascade on 14 examples.
+
+| Configuration | Precision | Recall | F1 | Accuracy | Mean latency |
+|---|---:|---:|---:|---:|---:|
+| MiniLM2 | 100% | 83.33% | 90.91% | 92.86% | 65.27 ms |
+| DeBERTa | 100% | 83.33% | 90.91% | 92.86% | 2852.17 ms |
+| Simulated cascade | 100% | 83.33% | 90.91% | 92.86% | 1238.88 ms |
+
+The larger model did not improve support classification
+on this development dataset. MiniLM2 was retained.
+
+### Source-Matched Excerpts
+
+In extractive mode, an unsupported statement may be
+returned separately as a source-matched unverified excerpt
+when its provenance and applicable safeguards are satisfied.
+
+- Exact source text and character offsets.
+- Valid evidence references.
+- Complete extracted candidate membership.
+- Inconclusive NLI scores.
+- Conflict-aware suppression.
+
+Source matching does not establish semantic support,
+factual correctness, or independent question relevance.
+
+The semantic verification status remains unchanged.
+
+[Real-document validation report](backend/evaluation/real_document_validation_report.md)
+
+---
+
+## Frontend Workspace
+
+The React frontend currently supports:
+
+- User registration, login and logout.
+- Protected routes.
+- PDF upload and persistent document library.
+- Paginated document listing.
+- Document-specific and multi-document QA.
+- Extractive and generative answer mode selection.
+- Independent conflict and uncertainty warnings.
+- Page-level citation and source context inspection.
+- Pipeline performance statistics.
+
+JWT access tokens are currently held in React memory.
+Refreshing the page requires re-authentication.
+
+Live external LLM reliability, persistent conversation
+history, feedback collection, and deployment remain
+development milestones.
+
+---
+
 ## Security and Data Integrity
 
 ### Authentication
@@ -714,6 +858,9 @@ returning the original unverified answer.
 - OAuth2 password flow.
 - bcrypt password hashing.
 - Protected document upload endpoints.
+- Authenticated document listing and QA endpoints.
+- Server-side document ownership enforcement.
+- No internal filesystem paths in document list responses.
 
 ### Document Authorization
 
@@ -767,7 +914,36 @@ vector stores must not be committed to version control.
 VeritasRAG uses automated tests to validate individual
 components, integration contracts, and failure handling.
 
-### Latest Combined Regression Results
+### Latest Complete Backend Regression
+
+```text
+Tests executed:     1308
+Failures:              0
+Errors:                0
+Skipped:               0
+Execution time:  95.498s
+Status:             PASS
+```
+
+This full regression run was recorded at the backend
+milestone containing provenance-aware extractive QA.
+
+An additional, separately executed suite of 10 authenticated
+document-listing tests also passed, covering cross-user
+isolation, invalid JWTs, pagination and internal-field
+protection.
+
+The latest complete regression count remains 1,298 until
+a new full-suite execution is performed.
+
+Real offline API testing also validated PDF ingestion,
+retrieval, verification, source excerpts, unrelated-question
+abstention, and zero calls to the external generative LLM.
+
+Frontend build, lint and browser workflow testing are
+performed separately.
+
+### Historical 215-Test Combined Regression
 
 ```text
 Ran 215 tests in 4.150s
@@ -821,7 +997,7 @@ The integration suite validates:
 11. Fabricated citation rejection.
 12. Oversized input rejection.
 
-### Run the Combined Regression Suite
+### Run the Historical Selected Regression Suite
 
 From the backend directory:
 
@@ -840,66 +1016,46 @@ NLI accuracy or quantified hallucination reduction.
 
 ## Project Structure
 
-Selected backend components:
-
 ```text
 RAG_ASSISTANT/
-|
-|-- README.md
-|
-|-- backend/
-    |
-    |-- app/
-    |   |-- api/
-    |   |-- auth/
-    |   |-- crud/
-    |   |-- database/
-    |   |-- models/
-    |   |
-    |   |-- schemas/
-    |   |   |-- answer.py
-    |   |   |-- document.py
-    |   |   |-- user.py
-    |   |   |-- verification.py
-    |   |   `-- verified_answer.py
-    |   |
-    |   |-- services/
-    |   |   |-- embedding_service.py
-    |   |   |-- hybrid_retrieval_service.py
-    |   |   |-- reranking_service.py
-    |   |   |-- authorized_reranking_service.py
-    |   |   |-- document_context_service.py
-    |   |   |-- evidence_context_service.py
-    |   |   |-- llm_provider.py
-    |   |   |-- answer_generation_service.py
-    |   |   |-- citation_validation_service.py
-    |   |   |-- nli_provider.py
-    |   |   |-- claim_verification_service.py
-    |   |   `-- answer_verification_service.py
-    |   |
-    |   |-- config.py
-    |   `-- main.py
-    |
-    |-- alembic/
-    |-- evaluation/
-    |
-    |-- tests/
-    |   |-- test_nli_provider.py
-    |   |-- test_claim_verification_service.py
-    |   |-- test_nli_integration.py
-    |   |-- test_answer_verification_service.py
-    |   `-- test_answer_verification_integration.py
-    |
-    |-- test_evidence_context_service.py
-    |-- test_answer_generation_service.py
-    |-- test_llm_provider.py
-    |
-    |-- alembic.ini
-    |-- requirements.txt
-    |-- .env.example
-    |-- .dockerignore
-    `-- Dockerfile
+├── README.md
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   ├── auth/
+│   │   ├── crud/
+│   │   ├── database/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   └── services/
+│   │       ├── conflict_linguistics/
+│   │       ├── conflict_analysis_service.py
+│   │       ├── extractive_answer_service.py
+│   │       ├── source_matched_excerpt_service.py
+│   │       ├── verified_qa_service.py
+│   │       ├── nli_provider.py
+│   │       └── llm_provider.py
+│   ├── alembic/
+│   ├── evaluation/
+│   │   ├── offline_qa/
+│   │   └── real_document_validation_report.md
+│   ├── tests/
+│   ├── requirements.txt
+│   └── Dockerfile
+└── frontend/
+    ├── src/
+    │   ├── api/
+    │   ├── components/
+    │   ├── context/
+    │   ├── pages/
+    │   ├── types/
+    │   └── App.tsx
+    ├── package.json
+    └── vite.config.ts
 ```
+
+Some additional service modules and root-level backend
+tests are omitted from this overview for readability.
 
 ---
 
@@ -911,7 +1067,8 @@ RAG_ASSISTANT/
 - Git.
 - Sufficient memory and disk space for local models.
 - Internet access for initial model downloads.
-- LLM API credentials for external answer generation.
+- Node.js and npm for frontend development.
+- LLM API credentials only when using external generation.
 - Docker Desktop (optional).
 
 ### 1. Clone the Repository
@@ -1011,6 +1168,34 @@ OpenAPI schema:
 http://127.0.0.1:8000/openapi.json
 ```
 
+### 7. Start the Frontend
+
+Open a second terminal from the repository root:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Frontend:
+
+```text
+http://127.0.0.1:5173
+```
+
+The Vite development proxy forwards `/api` requests to
+the FastAPI backend at `127.0.0.1:8000`.
+
+To validate the frontend:
+
+```bash
+npm run build
+npm run lint
+```
+
+The development proxy is not a production reverse proxy.
+
 ### Docker
 
 A backend Dockerfile is available as a containerization
@@ -1024,22 +1209,35 @@ remain under development.
 
 ## API Overview
 
-Currently implemented backend endpoints include:
-
 | Method | Endpoint | Description |
 |---|---|---|
+| GET | / | Application root |
 | POST | /auth/register | Register a user |
 | POST | /auth/login | Authenticate a user |
 | POST | /auth/token | Obtain an access token |
-| GET | /auth/me | Retrieve authenticated user information |
+| GET | /auth/me | Authenticated user information |
+| GET | /documents | Paginated private document library |
 | POST | /documents/upload | Upload and process a PDF |
+| POST | /qa/ask | Authenticated verified QA |
 | GET | /docs | Interactive API documentation |
 | GET | /openapi.json | OpenAPI specification |
 
-The authenticated verified question-answering endpoint
-is planned after completion of the orchestration service.
+### Example QA Request
 
-Swagger UI provides the current API contract.
+```json
+{
+  "query": "What is the retention period?",
+  "document_id": null,
+  "answer_mode": "extractive",
+  "enable_conflict_analysis": true
+}
+```
+
+Protected endpoints require a valid bearer token.
+
+A null document ID enables retrieval across the
+authenticated user's available documents. A specific
+document ID restricts retrieval to that authorized document.
 
 ---
 
@@ -1054,6 +1252,11 @@ Swagger UI provides the current API contract.
 - NLI verification operates on cited evidence rather than
   exhaustively checking every available document.
 - NLI probabilities are not calibrated truth probabilities.
+- Broad document summaries are not reliably handled by
+  the current extractive QA configuration.
+- Source-matched excerpts may include irrelevant statements.
+- Contextual NLI false negatives remain possible.
+- Live external LLM responses may fail structured validation.
 - Complex multi-hop reasoning may require joint evidence
   verification.
 - Generation-stage conflict warnings are not independently
@@ -1071,82 +1274,55 @@ Swagger UI provides the current API contract.
 
 ## Development Roadmap
 
-### Phase 1 - Backend Foundation
+### Completed Backend Milestones
 
-- [x] FastAPI backend
-- [x] JWT authentication
-- [x] SQLAlchemy database models
-- [x] Alembic migrations
-- [x] Secure PDF upload
-- [x] SHA-256 integrity validation
-- [x] Duplicate document detection
-- [x] Document lifecycle management
-
-### Phase 2 - Retrieval Intelligence
-
-- [x] Page-aware document chunking
-- [x] MiniLM embeddings
-- [x] ChromaDB integration
-- [x] Authorization-aware vector retrieval
-- [x] BM25 lexical retrieval
-- [x] Reciprocal Rank Fusion
-- [x] Cross-encoder reranking
-- [x] Preliminary retrieval benchmark
-
-### Phase 3 - Evidence-Grounded Generation
-
-- [x] Evidence context construction
-- [x] LLM provider abstraction
-- [x] Gemini connectivity
+- [x] Secure authentication and PDF ingestion
+- [x] Document integrity and authorization
+- [x] Hybrid retrieval and cross-encoder reranking
 - [x] Structured answer generation implementation
-- [x] Citation validation
-- [ ] Live structured generation integration
+- [x] Neural claim verification
+- [x] B0-B7 conflict detection experiments
+- [x] Frozen B7 reserved evaluation
+- [x] Production conflict detection integration
+- [x] Offline extractive QA
+- [x] Authenticated verified QA API
+- [x] Provenance-aware source excerpts
+- [x] Real-document offline validation
+- [x] 1,298-test complete backend regression
+- [x] Authenticated document listing security tests
 
-### Phase 4 - Neural Verification
+### Frontend Milestones
 
-- [x] Local NLI inference provider
-- [x] Claim-level verification
-- [x] Multi-evidence conflict handling
-- [x] Verified answer schema
-- [x] Answer filtering
-- [x] Generation conflict preservation
-- [x] Real NLI integration tests
-- [x] Real answer-filtering integration tests
-- [x] 215-test combined regression suite
+- [x] React and TypeScript foundation
+- [x] Authentication interface
+- [x] Private document library and PDF upload
+- [x] Document-specific and multi-document QA interface
+- [x] Citation and evidence visualization
+- [x] Conflict and uncertainty indicators
+- [ ] Complete browser acceptance and automated frontend tests
+- [ ] Live external LLM reliability improvements
+- [ ] User feedback collection
+- [ ] Persistent conversation history
 
-### Phase 5 - Complete QA Pipeline
-
-- [ ] Verified QA orchestration service
-- [ ] Authenticated QA API endpoint
-- [ ] End-to-end question-answering tests
-- [ ] Independent source-conflict verification
-- [ ] Hallucination reduction evaluation
-- [ ] Citation accuracy evaluation
-- [ ] Faithfulness and answer coverage evaluation
-- [ ] End-to-end latency benchmarking
-
-### Phase 6 - Frontend
-
-- [ ] React and TypeScript frontend
-- [ ] Authentication interface
-- [ ] Document management dashboard
-- [ ] Multi-document chat interface
-- [ ] Page-level citation inspection
-- [ ] Claim verification visualization
-- [ ] Conflict and abstention indicators
-
-### Phase 7 - Production Deployment
+### Production Milestones
 
 - [x] Backend Dockerfile foundation
-- [ ] CPU-optimized Docker image
-- [ ] Docker Compose configuration
-- [ ] PostgreSQL integration
-- [ ] Persistent storage configuration
-- [ ] CI/CD using GitHub Actions
-- [ ] Production security hardening
+- [ ] Full-stack Docker Compose
+- [ ] Persistent production storage
+- [ ] Production session and security hardening
+- [ ] CI/CD
 - [ ] Load and concurrency testing
 - [ ] Cloud deployment
 - [ ] Public demonstration
+
+### Future Research
+
+- [ ] Independently labelled evaluation datasets
+- [ ] End-to-end QA accuracy and coverage measurement
+- [ ] Contextual relevance improvements
+- [ ] OCR and multimodal document processing
+- [ ] Calibrated verification and uncertainty
+- [ ] Research publication and novelty assessment
 
 ---
 

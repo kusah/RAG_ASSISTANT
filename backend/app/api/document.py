@@ -2,6 +2,7 @@ import logging
 
 from fastapi import (
     APIRouter,
+    Query,
     Depends,
     File,
     HTTPException,
@@ -14,7 +15,12 @@ from sqlalchemy.orm import Session
 from app.auth.dependencies import get_current_user
 from app.database.database import get_db
 from app.models.user import User
-from app.schemas.document import DocumentResponse
+from app.schemas.document import (
+    DocumentResponse,
+    DocumentListResponse,
+)
+
+from app.crud.document import list_documents_by_user
 
 from app.services.ingestion_service import (
     ingest_document,
@@ -131,3 +137,32 @@ def upload_document(
             logger.exception(
                 "Failed to close uploaded file."
             )
+
+@router.get(
+    "",
+    response_model=DocumentListResponse,
+    status_code=status.HTTP_200_OK,
+)
+def list_user_documents(
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0, le=100000),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+
+    documents, has_more = list_documents_by_user(
+        db=db,
+        user_id=current_user.id,
+        limit=limit,
+        offset=offset,
+    )
+
+    return DocumentListResponse(
+        items=[
+            DocumentResponse.model_validate(document)
+            for document in documents
+        ],
+        limit=limit,
+        offset=offset,
+        has_more=has_more,
+    )

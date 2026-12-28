@@ -77,3 +77,36 @@ def create_document(
     db.flush()
 
     return document
+
+def list_documents_by_user(
+    db: Session,
+    user_id: int,
+    limit: int = 50,
+    offset: int = 0,
+) -> tuple[list[Document], bool]:
+    """Retrieve a bounded page of documents owned by one user."""
+
+    if type(user_id) is not int or user_id <= 0:
+        raise ValueError("Invalid user ID.")
+
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ValueError("Invalid document limit.")
+
+    if type(offset) is not int or not 0 <= offset <= 100000:
+        raise ValueError("Invalid document offset.")
+
+    statement = (
+        select(Document)
+        .where(Document.user_id == user_id)
+        .order_by(Document.id.desc())
+        .offset(offset)
+        .limit(limit + 1)
+    )
+
+    documents = list(
+        db.execute(statement).scalars().all()
+    )
+
+    has_more = len(documents) > limit
+
+    return documents[:limit], has_more

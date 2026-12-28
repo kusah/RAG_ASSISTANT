@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DocumentResponse(BaseModel):
@@ -28,3 +28,15 @@ class DocumentResponse(BaseModel):
     model_config = ConfigDict(
         from_attributes=True
     )
+
+class DocumentListResponse(BaseModel):
+
+    items: list[DocumentResponse] = Field(
+        max_length=100,
+    )
+
+    limit: int = Field(ge=1, le=100)
+
+    offset: int = Field(ge=0, le=100000)
+
+    has_more: bool
